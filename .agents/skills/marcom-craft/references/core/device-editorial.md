@@ -1,0 +1,24 @@
+# Device editorial profile
+
+Apply only when the brief explicitly selects this profile. A device or software topic alone does not select it. These are project choices for a particular publishing system. Keep them out of unrelated briefs. Match approved current assets first. When a house style changes with the placement, apply the appropriate row to each component. Confirm which facts and legal lines may travel separately.
+
+## What the reader sees
+
+- A selling headline can carry rhythm and punctuation. A section label, page title, eyebrow, action link or chart key already has its own boundary. Do not inherit the headline's final stop in these slots. Close mainland and Hong Kong selling statements with 。. In Taiwan preserve the source headline's closing beat when present. Recast fragments together when that improves the local thought.
+- Keep exact English names intact. In mainland and Hong Kong prose identify the actual control in directions with local quotes. Leave ordinary feature mentions unmarked unless readers could misparse the name. In Taiwan prose mark localized and mixed-language features with 「」 and leave English-only names bare. Strip the delimiters in headings, comparison entries and links. In a standalone link put 功能 directly after the feature name or App directly after the application name. Put any explanatory description outside the name and category pair.
+- For horizontal Chinese text, separate Latin words and number groups from neighbouring Hanzi with one ordinary space. Do not insert space against Chinese punctuation or split an identifier. For an aside use ASCII parentheses with exterior space except next to Chinese punctuation. Check the real typesetting where punctuation or signs might crowd. Keep the reference mark against the complete qualified phrase, before the Chinese sentence or clause punctuation. Keep unit and figure together.
+- In US prose place the marker after closing punctuation for a whole sentence. For a clause attach it to that clause, leaving the rest outside its scope. In a web layout distinguish a raised reference in copy from the normal number introducing the note. Follow the approved symbol sequence. New, deleted or reassigned notes require review.
+- In UK copy use double curly marks around quoted labels and singles for nesting. Put sentence punctuation outside a label unless it belongs to it. Give an interrupting em dash space on both sides. Keep a serial comma if a pause, grouped item or long last phrase needs it. Keep local screen spellings even inside an otherwise localised sentence.
+
+## What the number measures
+
+| Context | Project treatment |
+| --- | --- |
+| Chinese counts and prices | In mainland display counts generally omit grouping commas. In Hong Kong and Taiwan group ordinary thousands, but keep pixel dimensions ungrouped. Use 萬 or 万 when a large count reads better at that scale. Retain precision. Use locally approved prices and the correct retail or reseller template. |
+| US quantities | Prefer ungrouped four-digit counts, group longer ones. Match decimals in a shared price list, including whole amounts if there are cents. Repeat the currency symbol across a range. Do not turn a quantity of identical units into a number of models. |
+| US measurements | In running copy use numerals with hours and percent. A compact badge can use hr for one hour, hrs otherwise, and %. Financial rates can keep %. Retain the subject and limit in each standalone badge. |
+| Dimensions versus performance | US sentences use by between dimensions. A compact graphic can use a closed lowercase x. UK resolution uses a closed lowercase x even outside a badge. Keep multipliers separate from dimensions, versions and item counts. |
+| UK measurements | Use the local specification. Keep display diagonals in inches. In compact metric specs close the symbol to the figure unless a paired imperial value calls for separation. Spell out prose units when clarity benefits. Keep phone and illustration units consistent with the market. |
+| Electrical and storage data | Treat W as power and Wh as energy. US technical display uses compact W but a space before Wh in a standalone measurement. Check b versus B and whether a rate or a capacity is being compared. Expand an unfamiliar abbreviation only when its domain is clear. |
+
+Read the final page in visual order, then isolate each tile. Expand each compact measurement back into a sentence. If you cannot recover which part, axis, limit or test condition the reader needs, restore that detail before trimming other words. Keep a measured diagonal distinct from a nominal display class. Do not add test conditions inferred from the product category. Verify unit spacing, qualifiers and note attachments after the export. Never infer a live product rule, legal requirement or standard from this project profile.

@@ -1,0 +1,60 @@
+{
+  "suite_version": "1.0.0",
+  "description": "Trigger precision evaluation queries (should-trigger and near-miss should-not-trigger) aligned with Agent Skills description optimization guidelines.",
+  "queries": [
+    {
+      "id": "TR01",
+      "should_trigger": true,
+      "query": "Can you rewrite our SaaS homepage hero and pricing bullets so they sound less like generic AI fluff and actually resonate with DevOps leads?"
+    },
+    {
+      "id": "TR02",
+      "should_trigger": true,
+      "query": "帮我把这份英文新品发布会新闻稿创译成台湾繁体中文，注意不要有大陆用语，顺便检查下有没有夸大宣传的风险。"
+    },
+    {
+      "id": "TR03",
+      "should_trigger": true,
+      "query": "Review this Hong Kong Instagram promo caption and landing page blurb for our fintech app — does the tone fit HK readers and are the cashback terms clear enough?"
+    },
+    {
+      "id": "TR04",
+      "should_trigger": true,
+      "query": "We're launching an eco-friendly water bottle next month. Draft a launch email, 3 social captions, and check whether our '100% green and carbon-neutral' claim could get us in trouble."
+    },
+    {
+      "id": "TR05",
+      "should_trigger": true,
+      "query": "帮我审一下市场部刚写好的618电商详情页文案，看看有没有违反中国广告法极限词的地方，顺便优化一下信息层级。"
+    },
+    {
+      "id": "TR06",
+      "should_trigger": true,
+      "query": "Adapt our US product announcement simultaneously for Mainland China, Hong Kong, and Taiwan while keeping our official product glossary intact."
+    },
+    {
+      "id": "TR07",
+      "should_trigger": false,
+      "category": "near-miss: technical API documentation",
+      "query": "Write OpenAPI 3.1 endpoint documentation and curl examples for POST /v2/webhooks/verify in docs/api/webhooks.md."
+    },
+    {
+      "id": "TR08",
+      "should_trigger": false,
+      "category": "near-miss: literal legal contract translation",
+      "query": "Translate this 3-page NDA indemnification clause word-for-word from English into Simplified Chinese for our external counsel to review."
+    },
+    {
+      "id": "TR09",
+      "should_trigger": false,
+      "category": "near-miss: Python CSV data analysis",
+      "query": "Write a Python script to parse marketing_spend.csv, group ROAS by channel, and export a summary pivot table to Excel."
+    },
+    {
+      "id": "TR10",
+      "should_trigger": false,
+      "category": "near-miss: pure code refactoring",
+      "query": "Refactor our React PricingTable component in src/components/PricingTable.tsx to use TypeScript strict mode and fix the mobile grid overflow bug."
+    }
+  ]
+}

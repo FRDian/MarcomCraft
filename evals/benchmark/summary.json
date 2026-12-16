@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "description": "Blind A/B comparative evaluation results (Without Skill vs. With MarcomCraft) on H01-H04.",
+  "results": [
+    {
+      "task_id": "H01",
+      "locales": ["en-US", "zh-CN"],
+      "blind_mapping": { "A": "baseline", "B": "with_skill" },
+      "baseline_overall": 8.2,
+      "with_skill_overall": 8.4,
+      "delta": 0.2,
+      "winner": "with_skill"
+    },
+    {
+      "task_id": "H02",
+      "locales": ["zh-HK", "zh-TW"],
+      "blind_mapping": { "A": "with_skill", "B": "baseline" },
+      "baseline_overall": 6.5,
+      "with_skill_overall": 8.5,
+      "delta": 2.0,
+      "winner": "with_skill"
+    },
+    {
+      "task_id": "H03",
+      "locales": ["en-US"],
+      "blind_mapping": { "A": "baseline", "B": "with_skill" },
+      "baseline_overall": 7.0,
+      "with_skill_overall": 8.5,
+      "delta": 1.5,
+      "winner": "with_skill"
+    },
+    {
+      "task_id": "H04",
+      "locales": ["zh-CN"],
+      "blind_mapping": { "A": "baseline", "B": "with_skill" },
+      "baseline_overall": 7.0,
+      "with_skill_overall": 9.0,
+      "delta": 2.0,
+      "winner": "with_skill"
+    }
+  ],
+  "aggregate": {
+    "tasks": 4,
+    "baseline_mean": 7.18,
+    "with_skill_mean": 8.60,
+    "mean_delta": 1.43,
+    "wins": 4,
+    "ties": 0,
+    "losses": 0
+  }
+}

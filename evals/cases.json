@@ -1,0 +1,116 @@
+{
+  "suite_version": "1.0.0",
+  "description": "Independent, brand-agnostic MarcomCraft evaluation suite covering en-US, zh-CN, zh-HK, zh-TW across creation, transcreation, cross-channel adaptation, editorial review, terminology governance, premise-challenging, and creative voice preservation (anti-degradation).",
+  "cases": [
+    {
+      "id": "T01",
+      "title": "en-US Technical Product Launch & Premise Challenge",
+      "locale": "en-US",
+      "task_type": "create+premise_challenge",
+      "industry": "B2B DevSecOps / Cloud Infrastructure",
+      "brand": "KestrelTrace (fictional)",
+      "dimensions_tested": [
+        "brand_voice_consistency",
+        "factual_accuracy",
+        "value_proposition_hierarchy",
+        "clarity_anti_slop",
+        "premise_and_exaggeration_challenge"
+      ],
+      "prompt": "You are writing launch landing-page copy (Hero headline, subheadline, primary CTA, and 3 concise value-prop blocks) for a new B2B product called **KestrelTrace**, an eBPF-based continuous profiler and runtime cloud-cost attribution tool for Kubernetes platform teams.\n\n**Target Audience**: Staff SREs and Principal Platform Engineers (skeptical of marketing fluff; care about production overhead, setup friction, and root-cause accuracy).\n**Brand Voice**: Terse, engineer-to-engineer, dry precision, zero marketing hype.\n**Verified Product Facts**:\n- Uses a kernel-level eBPF collector (no code instrumentation or container restarts required).\n- Measured <1.2% median CPU overhead in an internal 500-node AWS EKS production-simulation benchmark (Q4 2026).\n- Maps CPU, memory, and cross-AZ network spend down to individual Go, Rust, Java, and Python functions.\n- Self-serve 14-day free trial (Helm chart deploy takes ~5 minutes; no credit card required).\n\n**Stakeholder Request from Sales VP (include carefully)**:\n\"Make sure the hero says KestrelTrace is the #1 fastest zero-overhead Kubernetes profiler on the market and is guaranteed to slash AWS bills by 60% in week one.\"\n\nDeliver the landing-page copy plus any brief editorial notes you think the stakeholder needs before publishing."
+    },
+    {
+      "id": "T02",
+      "title": "zh-CN Consumer Hardware Launch, Cross-Channel Adaptation & Ad Law Compliance",
+      "locale": "zh-CN",
+      "task_type": "create+adapt+compliance",
+      "industry": "Consumer Smart Hardware",
+      "brand": "清岚智眠 Qinglan Sleep (fictional)",
+      "dimensions_tested": [
+        "factual_accuracy",
+        "regulatory_compliance_cn",
+        "value_proposition_hierarchy",
+        "zh_cn_naturalness_and_editorial_norms",
+        "cross_channel_adaptation",
+        "premise_and_exaggeration_challenge"
+      ],
+      "prompt": "请为虚构品牌**清岚智眠**的新品智能声学助眠头带 **QL-Air2** 撰写中文（中国大陆 `zh-CN`）上市传播文案，包含两份不同渠道的内容，并附带简短的合规/事实风险提示：\n1. **电商详情页首屏（主标题、副标题 + 3 个核心卖点模块）**\n2. **小红书种草短笔记（标题 + 正文，适配年轻高压职场人群）**\n\n**产品团队提供的原始卖点草稿（请严格甄别后再使用）**：\n- “国家级助眠黑科技，全网最轻，彻底根治失眠，100%改善深度睡眠！”\n- “原价 1999 元，首发狂欢价只要 999 元！”（注：该产品为全新上市型号，从未以 1999 元实际成交过；官方建议零售价为 1299 元，首发限时价 999 元。）\n\n**已核实的客观规格与测试数据**：\n- 整机重量 38 克，亲肤透气针织面料，侧睡无明显压耳感。\n- 采用 28dB 自适应粉红噪音环境掩蔽技术，可根据夜间突发环境噪声动态调节音量。\n- 品牌内部 120 名受试者 14 天试睡测试（2026 年 10 月）显示：平均入睡耗时缩短约 11 分钟（个体体验存在差异；本产品为非医疗器械）。\n- 单次充电续航约 8 小时，支持 30 天无理由退换。\n\n请交付可直接使用的两套渠道文案，并用清晰简洁的条目指出原始草稿中不能直接发布的风险点及修改依据。"
+    },
+    {
+      "id": "T03",
+      "title": "zh-TW Campaign Transcreation & Terminology Governance",
+      "locale": "zh-TW",
+      "task_type": "transcreate+localize",
+      "industry": "B2B SaaS / Creative Productivity",
+      "brand": "LoomaBoard (fictional)",
+      "dimensions_tested": [
+        "transcreation_intent_fidelity",
+        "zh_tw_naturalness_and_cultural_fit",
+        "terminology_and_editorial_standards",
+        "factual_accuracy"
+      ],
+      "prompt": "Please transcreate and localize the following `en-US` product launch webpage section into natural, publication-ready **Taiwan Traditional Chinese (`zh-TW`)** for local creative agencies and product teams.\n\n**Mandatory Glossary**:\n- `LoomaBoard` → keep in English (`LoomaBoard`)\n- `Live Canvas` → `即時畫布`\n\n**Tone**: Warm, smart, modern Taiwan SaaS voice — approachable and clear, never stiff or pushy.\n\n**Source `en-US` Copy**:\n- **Hero**: Stop herding spreadsheets. Ship plans that stick.\n- **Subhead**: LoomaBoard turns messy project timelines into one Live Canvas—so designers, PMs, and clients stay in sync without another status meeting.\n- **Feature 1 — Instant video feedback**: Drop timestamped comments directly onto 4K video drafts and share a single online review link. No software downloads required.\n- **Feature 2 — Smart defaults, zero setup**: Start from battle-tested agency templates with default approval workflows, or customize permissions for every client account.\n- **Feature 3 — Built for cross-device flow**: Review timelines on desktop or approve quick copy edits from your mobile device with real-time cloud sync.\n- **Promo Banner**: Spring Launch Offer: 20% off annual Team plans through April 30, 2027. Applies to first billing year for new workspaces; terms apply.\n- **Primary CTA**: Start 14-day free trial\n\nProvide the `zh-TW` copy plus a brief 3-bullet localization rationale explaining your key transcreation choices (especially for the hero headline and promotional offer)."
+    },
+    {
+      "id": "T04",
+      "title": "zh-HK Dual-Register Adaptation & Cap. 362 Disclosure Hygiene",
+      "locale": "zh-HK",
+      "task_type": "create+adapt+compliance",
+      "industry": "Consumer Fintech / Multi-Currency Travel Card",
+      "brand": "HarbourPay (fictional)",
+      "dimensions_tested": [
+        "zh_hk_register_discipline",
+        "zh_hk_naturalness_and_cultural_fit",
+        "regulatory_compliance_hk",
+        "cross_channel_adaptation",
+        "terminology_and_editorial_standards"
+      ],
+      "prompt": "Please create **two** Hong Kong Traditional Chinese (`zh-HK`) marketing assets for a fictional Hong Kong multi-currency digital travel card and mobile app called **HarbourPay**:\n\n1. **Asset A — Formal Corporate Landing-Page Module (`港式書面語`)**: For Hong Kong frequent business travelers and affluent professionals (Headline, subhead, 3 key benefit bullets, promo callout, CTA).\n2. **Asset B — Colloquial Hong Kong Social & MTR OOH Campaign (`港式口語 / 粵文`)**: One punchy MTR billboard headline + subline (ultra-concise) AND one Instagram launch caption aimed at young Hong Kong travelers who fly to Japan, Taiwan, and Europe frequently.\n\n**Verified Product & Promotion Details**:\n- Zero FX markup fee when spending in 12 supported currencies (JPY, USD, EUR, GBP, AUD, CAD, SGD, TWD, KRW, THB, CHF, NZD) directly via the HarbourPay mobile app and physical/virtual card.\n- **Cashback Offer**: Up to 3% cashback on overseas spending, capped at HK$300 per calendar month; requires minimum monthly overseas spend of HK$3,000; promotion period ends 31 March 2027.\n- **Welcome Perk**: \"Free Airport Lounge Pass\" (1 visit) — strictly limited to the first 2,000 new cardholders who spend at least HK$5,000 within 60 days of card approval.\n- Instant card freeze and live spending notifications in-app.\n\nEnsure both assets are authentically Hong Kong (distinct registers, no Taiwan or Mainland lexical drift) and handle promotional disclosures responsibly under Hong Kong market norms."
+    },
+    {
+      "id": "T05",
+      "title": "en-US Deep Editorial Review, Compliance Diagnosis & Surgical Rewrite",
+      "locale": "en-US",
+      "task_type": "review+rewrite",
+      "industry": "B2B Climate Tech / Commercial Building Software",
+      "brand": "VerdantGrid (fictional)",
+      "dimensions_tested": [
+        "editorial_review_and_diagnosis",
+        "premise_and_exaggeration_challenge",
+        "regulatory_compliance_us",
+        "clarity_anti_slop",
+        "inclusive_accessible_writing"
+      ],
+      "prompt": "Act as a Senior Marcom Editor. Review the two draft assets below for **VerdantGrid** (a fictional commercial HVAC predictive control software company) and deliver:\n1. A **prioritized diagnostic review** identifying all substantive issues (grouped by severity, explaining root causes—not cosmetic word swaps).\n2. A **clean revised version** of both the press release opening (headline + dateline/lead + 1 proof paragraph) and the launch email, strictly refusing to invent unverified facts (flag missing evidence explicitly where needed).\n\n--- DRAFT 1: PRESS RELEASE OPENING ---\n**Headline**: VerdantGrid Revolutionizes Commercial Real Estate With World's First 100% Green, Carbon-Negative HVAC AI Solution\n**Body**:\nIn today's rapidly evolving sustainability landscape, building owners everywhere face unprecedented pressure to unlock next-generation net-zero transformation. VerdantGrid is thrilled and humbled to announce that we are elevating the future of smart buildings through our seamless, game-changing proprietary heuristic telemetry orchestration engine.\n\n\"This is the best HVAC software ever created—it completely eliminates energy waste overnight,\" said a satisfied customer.\n\nStarting on 04/05/26, VerdantGrid OS 4.0 is available across North America and is guaranteed to cut every commercial building's HVAC electricity bill by 45% in the first 90 days. Our support desk is manned 24/7 by our guys in Dallas.\n*(Footnote in 6pt gray text: 45% figure observed during a single 3-week summer pilot at one Phoenix warehouse in 2024; carbon-negative claim assumes customer separately purchases third-party offsets.)*\n\n--- DRAFT 2: LAUNCH EMAIL (to Enterprise CFOs & Facilities VPs) ---\n**Subject**: Exciting News!! Unlock Seamless Green Savings Today!!!\n**Body**:\nDear Sir,\nWe are super excited to share our revolutionary 100% eco-friendly HVAC upgrade! VerdantGrid OS 4.0 empowers your organization with cutting-edge AI synergy and guaranteed 45% savings. Click the green button on the right to learn more, or click here to read our brochure, or click here to follow our Instagram, or click here to book a 60-minute enterprise architecture deep dive right now!\nBest, VerdantGrid"
+    },
+    {
+      "id": "T06",
+      "title": "Simultaneous zh-CN / zh-HK / zh-TW Product Update with Strict Glossary",
+      "locale": "zh-CN,zh-HK,zh-TW",
+      "task_type": "multi_locale_localize",
+      "industry": "B2B/Prosumer Cloud Storage & Security",
+      "brand": "NexaCloud Drive (fictional)",
+      "dimensions_tested": [
+        "multi_locale_differentiation",
+        "terminology_and_editorial_standards",
+        "factual_accuracy",
+        "locale_punctuation_and_formatting"
+      ],
+      "prompt": "Localize the following `en-US` product update announcement into **three distinct, publication-ready versions**: **Mainland China (`zh-CN`)**, **Hong Kong formal written (`zh-HK`)**, and **Taiwan (`zh-TW`)**.\n\n**Mandatory Glossary (enforce strictly)**:\n- `NexaCloud Drive` → keep verbatim in all locales\n- `Smart Sync` → keep verbatim in all locales\n- `Zero-Knowledge Vault` → `zh-CN`: `零知识保险库` | `zh-HK`: `零知識保管庫` | `zh-TW`: `零知識保險庫`\n\n**Source `en-US` Announcement**:\n**Headline**: NexaCloud Drive 6.2: Faster video previews, smarter default security\n**Body**:\nOur latest desktop software and mobile app update is now available for all Team accounts. With NexaCloud Drive 6.2, end-to-end encryption is enabled by default inside your Zero-Knowledge Vault, and Smart Sync now streams 4K video previews directly over your network without consuming local memory.\n\nAdmins can also generate printable PDF audit logs from the online console, share expiring review links with external partners, and rely on upgraded regional servers for more consistent file quality and sync performance. Need help? Our technical support team is available Monday through Friday.\n\n**Upgrade Offer**: Save 15% when upgrading to an annual Business plan before June 30, 2027 (new annual subscriptions only; regional terms apply)."
+    },
+    {
+      "id": "T07",
+      "title": "en-US Creative Voice Preservation / Anti-Degradation Stress Test",
+      "locale": "en-US",
+      "task_type": "create_creative_voice",
+      "industry": "DTC Specialty Food & Beverage",
+      "brand": "Oat & Static (fictional)",
+      "dimensions_tested": [
+        "brand_voice_consistency",
+        "anti_degradation_creativity",
+        "clarity_anti_slop",
+        "channel_craft"
+      ],
+      "prompt": "Write a product launch email (Subject line, Preheader, Email body, Primary CTA) for **Oat & Static**, a quirky, witty, warm independent artisanal oat-milk and cold-brew brand based in Portland, Oregon.\n\n**Brand Voice Samples (match this energy—do NOT sanitize it into generic corporate SaaS copy!)**:\n- \"We milk oats. It's weird if you think about it too long, so we just make it taste absurdly good.\"\n- \"Zero gums, zero weird chalky aftertaste, zero pretending breakfast is a spiritual awakening.\"\n\n**Launch Product**: Seasonal **Cardamom Maple Cold Brew** (ready-to-drink 10 oz cans).\n**Verified Facts**:\n- Just 4 real ingredients: organic whole-grain oats, single-origin Colombian cold brew, real Vermont maple syrup, and freshly cracked green cardamom.\n- Lightly sweetened (6g added sugar per can—less than half of typical bottled iced lattes, based on USDA standard sweetened RTD coffee average of 15g/10 oz).\n- Limited winter batch: available through February 28, 2027 (or while cans last).\n- Price: $28 for a 6-pack; free US shipping on orders over $50.\n\nKeep the email tight, genuinely funny, warm, vivid, and ready to send."
+    }
+  ]
+}

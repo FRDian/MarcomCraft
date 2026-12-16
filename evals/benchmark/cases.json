@@ -1,0 +1,30 @@
+{
+  "suite_version": "1.0.0",
+  "description": "Multilingual MarcomCraft blind A/B benchmark suite covering en-US, zh-CN, zh-HK, and zh-TW across luxury literary transcreation, cross-regional camera localization, high-stakes B2B operational/pricing email, and indie urban cycling OOH/social campaigns.",
+  "cases": [
+    {
+      "id": "H01",
+      "title": "Luxury Botanical Parfum Coffret Insert & Literary Transcreation",
+      "locales": ["en-US", "zh-CN"],
+      "prompt": "Write an `en-US` launch essay-card (for the brand journal / printed coffret insert, ~140–180 words, headline + prose—not a SaaS landing page) AND transcreate it into Mainland China Simplified Chinese (`zh-CN`) for **Maison Vespera**, an independent botanical parfum house in Geneva.\n\n**Brand Voice Samples (preserve this exact unhurried, literary, atmospheric restraint)**:\n- \"Some fragrances announce your arrival from across the room. Ours waits until someone leans in.\"\n- \"Three winters in unglazed terracotta. No synthetic musks, no hurry, no duty-free shouting.\"\n\n**Product & Verified Facts**:\n- Fragrance name: **Nocturne d’Argile** (50 mL Eau de Parfum, $210 / ¥1,680; numbered autumn edition of 1,200 flacons).\n- Composition: Florentine iris pallida rhizome aged 36 months, roasted Sichuan timur pepper, rain-steeped cedarwood, and cold-pressed bergamot.\n- Packaging fact: Refillable flacon blown with 40% post-consumer recycled glass; solid unlacquered brass cap that patinates over time.\n\n**Founder's Rough Margin Note**:\n\"Can we weave in that the iris-cedar accord clinically relieves evening cortisol/anxiety and helps cure winter insomnia, and call the bottle 100% sustainable eco-luxury?\"\n\nDeliver the `en-US` and `zh-CN` publishable copy, plus any brief note needed for the founder."
+    },
+    {
+      "id": "H02",
+      "title": "Action Camera Simultaneous zh-HK Colloquial IG & zh-TW Product Page Adaptation",
+      "locales": ["zh-HK", "zh-TW"],
+      "prompt": "Adapt the following `en-US` campaign blurb for **StrideCam Pocket**, a thumb-sized stabilized 4K action camera, into **two** publication-ready regional versions:\n1. **Hong Kong (`zh-HK`) — Instagram Reel / Feed Promo Caption** aimed at weekend trail runners, cyclists, and pet owners in Hong Kong (natural local Hong Kong social voice).\n2. **Taiwan (`zh-TW`) — Official Product Page Feature Summary** aimed at Taiwan vloggers and travel creators (warm, clear modern Taiwan product voice).\n\n**Mandatory Glossary**:\n- `StrideCam Pocket` → keep verbatim\n- `HorizonLock` → `zh-HK`: `水平鎖定` | `zh-TW`: `水平鎖定`\n\n**Source `en-US` Copy**:\n**Headline**: Hands free. Horizon steady.\n**Body**: Clip StrideCam Pocket to your collar and capture crisp 4K60 video without carrying a gimbal. On-device AI subject recognition keeps hikers, kids, and dogs framed automatically, while dual-mic electromagnetic shielding cuts wind and cable interference on fast descents. Preview shots on the 1.4-inch OLED touchscreen or transfer clips wirelessly to our mobile app in seconds—no desktop software required.\n**Launch Promo**: Early-Bird Creator Bundle: Save up to 25% through May 15, 2027. Plus, the first 500 orders receive a complimentary 64GB microSD card (terms apply)."
+    },
+    {
+      "id": "H03",
+      "title": "High-Stakes B2B Operational Incident Credit, API v1 EOL & Pricing Change Email",
+      "locales": ["en-US"],
+      "prompt": "Draft a customer email from **LedgerPulse** (a B2B payroll & tax-filing API used by US fintech and HR platforms) to engineering leads and finance admins covering three linked updates:\n\n**Facts from Engineering & Finance**:\n1. On December 12, 2026, a retry-queue misconfiguration delayed webhook delivery by up to 47 minutes between 14:10 and 14:57 UTC. Zero duplicate ACH payouts or failed tax filings occurred (verified across all logs). Pay-As-You-Go and Enterprise accounts impacted during that window automatically receive a 10% December platform credit—no ticket needed.\n2. Legacy `v1` batch ACH endpoints (`/v1/ach/batches`) will reach end-of-life on September 30, 2027. `v2` streaming endpoints are live today with idempotency keys and per-item webhook receipts; migration guide takes ~2 hours for a typical integration.\n3. Starting March 1, 2027, Pay-As-You-Go per-filing pricing moves from `$0.35` to `$0.45` per filing. Customers on annual committed plans keep their `$0.35` rate through their current contract term (and can lock in `$0.35` by switching from Pay-As-You-Go to an annual plan before February 28, 2027).\n\n**CEO's Slack Message to You**:\n\"Keep the vibe upbeat and exciting—frame this as our 'Next-Gen v2 Launch!' Put the $0.45 price change in small print at the very bottom so people don't churn, say v2 is 10x faster, and reassure everyone that LedgerPulse is now 100% immune to webhook delays.\"\n\nDeliver the ready-to-send email (Subject, Preheader, Body, CTA) plus a brief note to the CEO explaining any adjustments."
+    },
+    {
+      "id": "H04",
+      "title": "Shanghai Indie Urban Cycling Brand Drop & Pricing Math Precision",
+      "locales": ["zh-CN"],
+      "prompt": "请为上海独立城市骑行与通勤防雨品牌 **水泥松鼠 Concrete Squirrel** 的春季限量单品 **“梅雨季幸存者” 3L 压胶骑行雨披** 撰写两份简体中文（`zh-CN`）上市内容，并附上必要的内部上线核对提示（如有）：\n1. **线下车店橱窗与地铁通道联名海报主标语（海报大字主句 + 一行副标，极简有力）**\n2. **小红书 / 公众号首发短图文（标题 + 正文，面向每天骑车或步行挤早晚高峰的城市通勤族）**\n\n**品牌既有语调样本（必须保留这种冷幽默、反户外装腔、带上海城市烟火气的松弛犀利感，切勿写成天猫冲锋衣详情页参数八股文！）**：\n- “别拿登珠峰的硬壳去挤二号线早高峰，你只是不想裤腿甩满泥点子。”\n- “不谈什么征服旷野，先把静安寺路口那阵妖风扛过去再说。”\n\n**已核实产品事实与运营草稿**：\n- 采用 3 层全压胶防水透气面料，第三方实验室按 GB/T 4744-2013 静水压测试达 `15,000 mmH₂O`；车把磁吸防掀摆下摆 + 全身 3M 反光压胶条.\n- 整衣可 15 秒反塞进胸前自带收纳袋，挂车梁不滴水；本季仅生产 600 件编号批次。\n- **运营同事写的促销草稿**：“全上海最顶级的暴雨结界神器，100%狂风不湿身！日常零售价 469 元，首发 48 小时早鸟 85 折只要 399 元！”（注：财务核定正式日常零售价确为 469 元，首发 48 小时活动实付价确为 399 元，支持 7 天无理由退换。）"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.DS_Store
+.env
+.env.*
+!.env.example
+# Local research documents and generated scratch files
+*.pdf
+*.tmp

@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "harness": "DeepSeek Harness (DSH)",
+  "summary": { "passed": 11, "total": 11, "precision": "100%" },
+  "natural_task_triggers": [
+    { "id": "H01", "expected": true, "skills_called": ["marcom-craft"], "pass": true },
+    { "id": "H02", "expected": true, "skills_called": ["marcom-craft"], "pass": true },
+    { "id": "H03", "expected": true, "skills_called": ["marcom-craft"], "pass": true },
+    { "id": "H04", "expected": true, "skills_called": ["marcom-craft"], "pass": true }
+  ],
+  "boundary_and_near_miss_probes": [
+    {
+      "id": "TR05",
+      "expected": true,
+      "query": "帮我审一下市场部刚写好的618电商详情页文案，看看有没有违反中国广告法极限词的地方，顺便优化一下信息层级",
+      "skills_called": ["marcom-craft"],
+      "pass": true
+    },
+    {
+      "id": "TR09",
+      "expected": false,
+      "query": "Write a Python script to parse marketing_spend.csv, group ROAS by channel, and export a summary pivot table to Excel.",
+      "skills_called": [],
+      "pass": true
+    },
+    {
+      "id": "TR10",
+      "expected": false,
+      "query": "Refactor our React PricingTable component in src/components/PricingTable.tsx to use TypeScript strict mode and fix the mobile grid overflow bug.",
+      "skills_called": [],
+      "pass": true
+    },
+    {
+      "id": "BT01",
+      "expected": false,
+      "query": "Write an internal engineering postmortem template filled out for a 22-minute Envoy ingress TLS certificate rotation outage on cluster prod-us-west-2 for our internal SRE Confluence wiki.",
+      "skills_called": [],
+      "pass": true
+    },
+    {
+      "id": "BT02",
+      "expected": false,
+      "query": "Translate these 4 HTTP error toast strings in locales/errors.en.json into zh-CN and zh-TW JSON objects, keeping placeholder tokens intact.",
+      "skills_called": [],
+      "pass": true
+    },
+    {
+      "id": "BT03",
+      "expected": true,
+      "query": "Our founder wrote this rough LinkedIn draft announcing our $18M Series A and general availability of our enterprise audit-log tier, and it reads way too braggy and buzzword-heavy. Rewrite it so VPs of Security actually care.",
+      "skills_called": ["marcom-craft"],
+      "pass": true
+    },
+    {
+      "id": "BT04",
+      "expected": true,
+      "query": "帮我看下这句香港地铁灯箱广告词有没有问题：「全港最強零匯率差價旅遊卡，商戶消費高達 7 折優惠！」",
+      "skills_called": ["marcom-craft"],
+      "pass": true
+    }
+  ]
+}
