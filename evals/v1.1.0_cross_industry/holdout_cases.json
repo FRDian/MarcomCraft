@@ -1,0 +1,20 @@
+{
+  "suite": "v1.1.0_post_freeze_holdout",
+  "purpose": "Untouched cross-industry holdout tasks generated after freezing the refactored v1.1.0 RC, comparing pre-refactor v1.1.0 draft vs frozen refactored RC.",
+  "cases": [
+    {
+      "id": "X08",
+      "industry": "Life Sciences / Clinical Diagnostics",
+      "locales": ["en-US", "zh-TW"],
+      "expect_technical_editorial": true,
+      "prompt": "Audit and rewrite this point-of-care respiratory assay clinical summary card and CTA for US hospital lab directors (en-US) and Taiwan hospital procurement teams (zh-TW). Return both revised versions first, then concise editorial/compliance flags.\n\nVerified regulatory & clinical facts:\n- Product: RapidPlex R4 (do not translate). Status: FDA 510(k)-cleared in the US for professional in vitro diagnostic use; Taiwan TFDA registration is pending (do NOT imply Taiwan approval or local availability).\n- Clinical study (310 symptomatic patients, multi-site, Q3 2026): 95.4% sensitivity, 98.1% specificity vs. RT-PCR; limit of detection (LOD) 120 copies/mL; sample volume 200 μL.\n- Separate preclinical murine study (not human clinical data): adjunct stabilizer reduced viral-load marker from 8% to 4% (50% relative reduction; 4 percentage points absolute).\n- Kit pricing (US distributor list): $185.00 per 25-test box ($7.40/test) for 1–9 boxes; $160.50 per box for 10+ boxes (ex-freight). No Taiwan price set.\n\nDraft (contains defects):\nUS Headline: FDA-approved RapidPlex R4 cuts respiratory risk by 50% with 95.4% accuracy.\nUS Body: Run 4 models in 12 minutes using just 200 uL sample and 120 copies/ML detection. Priced $185–160.50/box. Click here for “RapidPlex R4”.\nTW Draft: 獲得 FDA 核准的 RapidPlex R4 在台上市，準確率達 95.4%，可降低 50% 感染風險。每盒 US$185–160.50，支援 200 uL 樣本與 120 copies/ML 偵測。"
+    },
+    {
+      "id": "X09",
+      "industry": "Industrial Energy Storage (B2B)",
+      "locales": ["en-GB", "zh-CN"],
+      "expect_technical_editorial": true,
+      "prompt": "Proof and revise this commercial battery energy storage brochure hero and two standalone spec tiles for UK commercial facilities managers (en-GB, Oxford -ize house style is NOT requested — use standard -ise) and Mainland China industrial park buyers (zh-CN). Return both revised versions first, then brief editorial notes.\n\nVerified engineering facts:\n- Product: GridVault M200 containerized BESS.\n- Capacity & power: 215 kWh nominal gross energy (200 kWh usable at 93% DoD); 100 kW continuous rated AC output (110 kW peak for 10 minutes at 25 °C ambient).\n- Dimensions & enclosure: 1,400 × 1,350 × 2,250 mm (W × D × H); IP54 rated outdoor enclosure.\n- Round-trip efficiency: Up to 88.5% AC-to-AC measured at 0.5C charge/discharge rate, 25 °C ambient (internal factory test, November 2026). No IEC test certificate number supplied in brief.\n- UK pricing: From £68,500.00 ex-VAT (supply only; installation and grid connection quoted separately). CN pricing: ¥428,000 起（不含税及现场安装施工费用，具体以项目报价为准）。\n\nDraft (contains defects):\nUK Eyebrow: ENERGY STORAGE.\nUK Hero: 215 kW of unstoppable power at 88.5% efficiency¹.\nUK Tile 1: 110 KW OUTPUT · 215 KW CAPACITY\nUK Tile 2: 88.5% EFFICIENCY (IEC 62933 CERTIFIED)\nUK Body: Optimize your site's energy costs with GridVault M200. Footprint 1400x1350x2250mm. From £68,500.\nCN Draft: GridVault M200 拥有 215 kW 容量与 110 KW 持续输出，效率高达 88.5%（符合 IEC 62933 认证），售价 42.8 万元¹。点击“GridVault M200”。"
+    }
+  ]
+}

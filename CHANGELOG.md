@@ -1,14 +1,17 @@
 # Changelog
 
-All notable changes to **MarcomCraft** follow [Semantic Versioning](https://semver.org/).
+## [1.2.0] - 2026-12-16
 
-## [Unreleased]
+- **Cross-industry knowledge architecture**: Replace narrow opt-in device rules with an automatically routed `references/core/technical-editorial.md` covering physical quantities, SI case/spacing discipline, nominal vs. measured values, peak/lab vs. continuous/typical ratings, life-sciences/clinical distinctions, standalone tile/badge scope, and pricing/rate/discount accuracy—while keeping pure creative briefs free of technical-spec overhead.
+- **Decoupled universal, locale and brand layers**: Move slot-boundary punctuation into `voice-craft-and-channels.md`, control-label and standalone-link pairing into `localization-and-transcreation.md`, footnote governance and visual-order layout proofing into `governance-and-review.md`, public regional conventions into `references/locales/*.md`, and brand-specific house-style overrides into `assets/brand-profile-template.md`. Expand `references/examples/positive-and-negative-cases.md` with original industrial, coatings, automotive, SaaS/finance and life-sciences calibration pairs.
+- **Hardened deterministic linter & test suite (`25 / 25` tests)**: Add and validate `required_terms` and `proof_lines` (with strict schema, numeric/currency boundary, inline comment/tag/URL handling, and word-bounded case-insensitive `forbidden_variants`), support Oxford `-ize` advisory warnings in `en-GB`, parse English discount ranges (`15%–25% off`), and eliminate cross-industry false positives across industrial, chemical, biotech, and financial terminology.
+- **Transparent provenance & evaluation**: Keep locale review-date metadata without invented certification labels, preserve historical v1.0.0 results separately (`evals/EVAL_REPORT.md`), and publish the full v1.1.0 vs. v1.2.0 cross-industry blind evaluation and routing audit (`evals/v1.1.0_cross_industry/REPORT.md`).
 
-- Simplify locale metadata and remove redundant certification categories.
+## [1.1.0] - 2026-12-16
 
-- Reclassify historical A/B results as development/regression evidence and correct aggregate reporting; clarify evaluation scope.
-- Add regression coverage for decimal/Chinese-digit discounts, 100% discounts, and ambiguous multi-offer mappings; require contextual editorial judgment for lint findings.
-- Add non-destructive cross-platform installation instructions, repository hygiene, CI and contributor guidance.
+- Separate writing, copyediting and return proofs; compare approved copy, requested changes and revised artwork before flagging outstanding issues.
+- Check each placement independently for claim limits, note references and actions; introduce optional `required_terms` and `proof_lines` glossary checks and the opt-in device editorial profile (superseded in 1.2.0).
+- Simplify locale metadata to locale and review date without certification labels; add CI workflow and contributor guidance.
 
 ## [1.0.0] - 2026-12-16
 

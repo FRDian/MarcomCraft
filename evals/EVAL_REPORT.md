@@ -1,6 +1,6 @@
 # MarcomCraft v1.0.0 — Benchmark & Evaluation Report
 
-This report preserves historical development and regression results for MarcomCraft v1.0.0. These results are not an independent estimate of generalization or a verification of subsequent revisions. T01–T07 informed development; H01–H04 informed remediation. Scores are diagnostic, not release guarantees.
+This report preserves historical development and regression results for MarcomCraft v1.0.0. These results are not an independent estimate of generalization or a verification of subsequent revisions. For the v1.1.0 vs. v1.2.0 cross-industry refactor evaluation, see [`evals/v1.1.0_cross_industry/REPORT.md`](v1.1.0_cross_industry/REPORT.md). T01–T07 informed development; H01–H04 informed remediation. Scores are diagnostic, not release guarantees.
 
 ---
 

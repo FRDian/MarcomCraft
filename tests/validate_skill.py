@@ -189,7 +189,7 @@ def validate() -> list[str]:
             if not link_target:
                 continue
             resolved = (md_file.parent / link_target).resolve()
-            if not resolved.exists() or not str(resolved).startswith(str(SKILL_DIR.resolve())):
+            if not resolved.exists() or not resolved.is_relative_to(SKILL_DIR.resolve()):
                 errors.append(f"Out-of-bundle or broken Markdown link '{link_target}' in {md_file.relative_to(ROOT)}")
 
     # 7. Locale metadata checks

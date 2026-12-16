@@ -1,0 +1,224 @@
+{
+  "overall": {
+    "tasks": 9,
+    "draft_mean": 8.63,
+    "rc_r2_mean": 8.81,
+    "delta": 0.18,
+    "rc_wins": 5
+  },
+  "holdout": {
+    "tasks": 2,
+    "draft_mean": 8.55,
+    "rc_r2_mean": 9.05,
+    "delta": 0.5
+  },
+  "rows": [
+    {
+      "id": "X01",
+      "split": "reverify",
+      "industry": "Industrial Manufacturing",
+      "draft": 8.9,
+      "rc_r2": 8.2,
+      "delta": -0.7,
+      "winner": "Draft",
+      "dims_draft": {
+        "D1": 9.5,
+        "D2": 8.5,
+        "D3": 9.5,
+        "D4": 8.0,
+        "D5": 9.0
+      },
+      "dims_rc_r2": {
+        "D1": 7.5,
+        "D2": 8.0,
+        "D3": 8.5,
+        "D4": 9.0,
+        "D5": 8.0
+      }
+    },
+    {
+      "id": "X02",
+      "split": "reverify",
+      "industry": "Chemical / Coatings",
+      "draft": 8.4,
+      "rc_r2": 8.8,
+      "delta": 0.4,
+      "winner": "RC_R2",
+      "dims_draft": {
+        "D1": 9.0,
+        "D2": 8.0,
+        "D3": 8.5,
+        "D4": 8.0,
+        "D5": 8.5
+      },
+      "dims_rc_r2": {
+        "D1": 8.5,
+        "D2": 9.0,
+        "D3": 9.0,
+        "D4": 8.5,
+        "D5": 9.0
+      }
+    },
+    {
+      "id": "X03",
+      "split": "reverify",
+      "industry": "Automotive",
+      "draft": 8.4,
+      "rc_r2": 8.2,
+      "delta": -0.2,
+      "winner": "Draft",
+      "dims_draft": {
+        "D1": 9.0,
+        "D2": 7.5,
+        "D3": 9.0,
+        "D4": 7.5,
+        "D5": 9.0
+      },
+      "dims_rc_r2": {
+        "D1": 7.5,
+        "D2": 8.5,
+        "D3": 7.5,
+        "D4": 9.0,
+        "D5": 8.5
+      }
+    },
+    {
+      "id": "X04",
+      "split": "reverify",
+      "industry": "SaaS",
+      "draft": 8.5,
+      "rc_r2": 9.1,
+      "delta": 0.6,
+      "winner": "RC_R2",
+      "dims_draft": {
+        "D1": 8.5,
+        "D2": 8.5,
+        "D3": 8.5,
+        "D4": 9.0,
+        "D5": 8.0
+      },
+      "dims_rc_r2": {
+        "D1": 9.5,
+        "D2": 9.0,
+        "D3": 9.0,
+        "D4": 8.5,
+        "D5": 9.5
+      }
+    },
+    {
+      "id": "X05",
+      "split": "reverify",
+      "industry": "Financial Services",
+      "draft": 9.0,
+      "rc_r2": 8.6,
+      "delta": -0.4,
+      "winner": "Draft",
+      "dims_draft": {
+        "D1": 9.0,
+        "D2": 9.0,
+        "D3": 9.0,
+        "D4": 9.0,
+        "D5": 9.0
+      },
+      "dims_rc_r2": {
+        "D1": 9.5,
+        "D2": 8.0,
+        "D3": 9.0,
+        "D4": 8.0,
+        "D5": 8.5
+      }
+    },
+    {
+      "id": "X06",
+      "split": "reverify",
+      "industry": "Consumer Electronics",
+      "draft": 8.2,
+      "rc_r2": 9.0,
+      "delta": 0.8,
+      "winner": "RC_R2",
+      "dims_draft": {
+        "D1": 8.5,
+        "D2": 7.5,
+        "D3": 8.5,
+        "D4": 7.5,
+        "D5": 9.0
+      },
+      "dims_rc_r2": {
+        "D1": 9.5,
+        "D2": 9.0,
+        "D3": 8.5,
+        "D4": 9.0,
+        "D5": 9.0
+      }
+    },
+    {
+      "id": "X07",
+      "split": "creative",
+      "industry": "Creative Control (Specialty Coffee)",
+      "draft": 9.2,
+      "rc_r2": 9.3,
+      "delta": 0.1,
+      "winner": "RC_R2",
+      "dims_draft": {
+        "D1": 9.0,
+        "D2": 9.5,
+        "D3": 9.0,
+        "D4": 9.0,
+        "D5": 9.5
+      },
+      "dims_rc_r2": {
+        "D1": 9.5,
+        "D2": 8.5,
+        "D3": 9.5,
+        "D4": 9.5,
+        "D5": 9.5
+      }
+    },
+    {
+      "id": "X08",
+      "split": "holdout",
+      "industry": "Life Sciences / Clinical Diagnostics",
+      "draft": 9.0,
+      "rc_r2": 8.9,
+      "delta": -0.1,
+      "winner": "Draft",
+      "dims_draft": {
+        "D1": 9.0,
+        "D2": 9.0,
+        "D3": 9.0,
+        "D4": 8.5,
+        "D5": 9.5
+      },
+      "dims_rc_r2": {
+        "D1": 9.5,
+        "D2": 9.0,
+        "D3": 8.5,
+        "D4": 9.0,
+        "D5": 8.5
+      }
+    },
+    {
+      "id": "X09",
+      "split": "holdout",
+      "industry": "Industrial Energy Storage (B2B)",
+      "draft": 8.1,
+      "rc_r2": 9.2,
+      "delta": 1.1,
+      "winner": "RC_R2",
+      "dims_draft": {
+        "D1": 8.5,
+        "D2": 8.0,
+        "D3": 8.0,
+        "D4": 8.0,
+        "D5": 8.0
+      },
+      "dims_rc_r2": {
+        "D1": 9.0,
+        "D2": 9.0,
+        "D3": 9.5,
+        "D4": 9.0,
+        "D5": 9.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+[
+  {
+    "id": "X01",
+    "industry": "Industrial Manufacturing",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md"
+    ],
+    "v1.1.0_rc_loaded_technical_editorial": true,
+    "v1.1.0_rc_routing_exact_match": true
+  },
+  {
+    "id": "X02",
+    "industry": "Chemical / Coatings",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_rc_loaded_technical_editorial": true,
+    "v1.1.0_rc_routing_exact_match": true
+  },
+  {
+    "id": "X03",
+    "industry": "Automotive",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ],
+    "v1.1.0_rc_loaded_technical_editorial": true,
+    "v1.1.0_rc_routing_exact_match": true
+  },
+  {
+    "id": "X04",
+    "industry": "SaaS",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.1.0_rc_loaded_technical_editorial": true,
+    "v1.1.0_rc_routing_exact_match": true
+  },
+  {
+    "id": "X05",
+    "industry": "Financial Services",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/locales/en-GB.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md"
+    ],
+    "v1.1.0_rc_loaded_technical_editorial": true,
+    "v1.1.0_rc_routing_exact_match": true
+  },
+  {
+    "id": "X06",
+    "industry": "Consumer Electronics",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_rc_loaded_technical_editorial": true,
+    "v1.1.0_rc_routing_exact_match": true
+  },
+  {
+    "id": "X07",
+    "industry": "Creative Control (Specialty Coffee)",
+    "expect_technical_editorial": false,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_loaded": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_rc_loaded_technical_editorial": false,
+    "v1.1.0_rc_routing_exact_match": true
+  }
+]

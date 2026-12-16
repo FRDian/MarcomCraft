@@ -74,26 +74,26 @@ LEX_FORBIDDEN_IN_TW: dict[str, tuple[str, str, str | None]] = {
     "默認": ("預設", "Mainland term; use 預設 in zh-TW", None),
     "打印": ("列印", "Mainland term; use 列印 in zh-TW", None),
     "服務器": ("伺服器", "Mainland term; use 伺服器 in zh-TW", None),
-    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-TW", r"(?<![體倉期國店館場境室庫箱包日年週月])內存"),
+    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-TW", r"(?<![體倉期國店館場境室庫箱包日年週月行戶缸槽管胞池桶罐卡帳賬腔區車瓶])內存(?![在款放儲液水料量壓額貨])"),
     "分辨率": ("解析度", "Mainland term; use 解析度 in zh-TW", None),
     "解像度": ("解析度", "Hong Kong term; use 解析度 in zh-TW", None),
     "激光": ("雷射", "Mainland/HK term; use 雷射 in zh-TW", None),
     "短信": ("簡訊", "Mainland term; use 簡訊 in zh-TW", None),
     "短訊": ("簡訊", "Hong Kong term; use 簡訊 in zh-TW", None),
     "二維碼": ("QR Code / 行動條碼", "Mainland/HK term; use QR Code in zh-TW", None),
-    "激活": ("啟用", "Mainland term; use 啟用 in zh-TW", None),
+    "激活": ("啟用", "Mainland term; use 啟用 in zh-TW", r"激活(?![酶免細抗膠蛋受離酵分炭碳原])"),
     "智能手機": ("智慧型手機", "Mainland/HK term; use 智慧型手機 in zh-TW", None),
     "人工智能": ("人工智慧 / AI", "Mainland/HK term; use 人工智慧 or AI in zh-TW", None),
     "博客": ("部落格", "Mainland term; use 部落格 in zh-TW", None),
     "網誌": ("部落格", "Hong Kong term; use 部落格 in zh-TW", None),
     "流動裝置": ("行動裝置", "Hong Kong term; use 行動裝置 in zh-TW", None),
     "流動應用程式": ("行動應用程式", "Hong Kong term; use 行動應用程式 in zh-TW", None),
-    "質素": ("品質", "Hong Kong term; use 品質 in zh-TW", None),
+    "質素": ("品質", "Hong Kong term; use 品質 in zh-TW", r"(?<![木角膠脂蛋鐵礦])質素"),
     "現金回贈": ("現金回饋", "Hong Kong term; use 現金回饋 in zh-TW", None),
     "返現": ("現金回饋", "Mainland term; use 現金回饋 in zh-TW", None),
     "賦能": ("協助 / 強化", "Mainland corporate buzzword; avoid in zh-TW", None),
     "抓手": ("切入點 / 關鍵", "Mainland corporate buzzword; avoid in zh-TW", None),
-    "閉環": ("完整流程", "Mainland corporate buzzword; avoid in zh-TW", None),
+    "閉環": ("完整流程", "Mainland corporate buzzword; avoid in zh-TW", r"(?<![雙双])閉環(?![控制回收製程系統供應鏈循環])"),
     "乾貨": ("實用重點", "Mainland internet slang; avoid in zh-TW", None),
     "厘米": ("公分", "Mainland/HK unit; use 公分 in zh-TW", None),
     "屏幕": ("螢幕", "Mainland term; use 螢幕 in zh-TW", None),
@@ -112,10 +112,10 @@ LEX_FORBIDDEN_IN_HK: dict[str, tuple[str, str, str | None]] = {
     "簡訊": ("短訊", "Taiwan term; use 短訊 in zh-HK", None),
     "智慧型手機": ("智能手機", "Taiwan term; use 智能手機 in zh-HK", None),
     "CP值": ("性價比", "Taiwan expression; avoid in zh-HK", None),
-    "公分": ("厘米", "Taiwan unit; use 厘米 in zh-HK", r"(?<![辦老不充主外按論])公分"),
+    "公分": ("厘米", "Taiwan unit; use 厘米 in zh-HK", r"(?<![辦老不充主外按論對])公分"),
     "公尺": ("米", "Taiwan unit; use 米 in zh-HK", r"(?<![辦老不充主外按論])公尺"),
     "解析度": ("解像度", "Taiwan term; use 解像度 in zh-HK", None),
-    "數位": ("數碼", "Taiwan term; use 數碼 in zh-HK", r"(?<![少多倒第幾])數位"),
+    "數位": ("數碼", "Taiwan term; use 數碼 in zh-HK", r"(?<![少多倒第幾小])數位"),
     "軟體": ("軟件", "Taiwan term; use 軟件 in zh-HK", None),
     "硬體": ("硬件", "Taiwan term; use 硬件 in zh-HK", None),
     "網路": ("網絡", "Taiwan term; use 網絡 in zh-HK", None),
@@ -123,15 +123,15 @@ LEX_FORBIDDEN_IN_HK: dict[str, tuple[str, str, str | None]] = {
     "默認": ("預設", "Mainland term; use 預設 in zh-HK", None),
     "打印": ("列印", "Mainland term; use 列印 in zh-HK", None),
     "服務器": ("伺服器", "Mainland term; use 伺服器 in zh-HK", None),
-    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-HK", r"(?<![體倉期國店館場境室庫箱包日年週月])內存"),
+    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-HK", r"(?<![體倉期國店館場境室庫箱包日年週月行戶缸槽管胞池桶罐卡帳賬腔區車瓶])內存(?![在款放儲液水料量壓額貨])"),
     "分辨率": ("解像度", "Mainland term; use 解像度 in zh-HK", None),
     "短信": ("短訊", "Mainland term; use 短訊 in zh-HK", None),
-    "激活": ("啟用", "Mainland term; use 啟用 in zh-HK", None),
+    "激活": ("啟用", "Mainland term; use 啟用 in zh-HK", r"激活(?![酶免細抗膠蛋受離酵分炭碳原])"),
     "返現": ("現金回贈", "Mainland term; use 現金回贈 in zh-HK", None),
     "現金回饋": ("現金回贈", "Taiwan term; use 現金回贈 in zh-HK", None),
     "賦能": ("支援 / 協助", "Mainland buzzword; avoid in zh-HK", None),
     "抓手": ("關鍵", "Mainland buzzword; avoid in zh-HK", None),
-    "閉環": ("完整流程", "Mainland buzzword; avoid in zh-HK", None),
+    "閉環": ("完整流程", "Mainland buzzword; avoid in zh-HK", r"(?<![雙双])閉環(?![控制回收製程系統供應鏈循環])"),
     "乾貨": ("實用重點", "Mainland slang; avoid in zh-HK", None),
     "鏈接": ("連結", "Mainland term; use 連結 in zh-HK", None),
     "在線": ("網上", "Mainland term; use 網上 in zh-HK", r"(?<!現)在線(?![上下條性索路圈])"),
@@ -148,7 +148,7 @@ LEX_FORBIDDEN_IN_CN: dict[str, tuple[str, str, str | None]] = {
     "列印": ("打印", "HK/TW term; use 打印 in zh-CN", None),
     "流动装置": ("移动设备", "HK term; use 移动设备 in zh-CN", None),
     "行动装置": ("移动设备", "TW term; use 移动设备 in zh-CN", None),
-    "质素": ("质量 / 品质", "HK term; use 质量 or 品质 in zh-CN", None),
+    "质素": ("质量 / 品质", "HK term; use 质量 or 品质 in zh-CN", r"(?<![木角胶脂蛋铁矿])质素"),
     "部落格": ("博客", "TW term; use 博客 in zh-CN", None),
     "网志": ("博客", "HK term; use 博客 in zh-CN", None),
     "简讯": ("短信", "TW term; use 短信 in zh-CN", None),
@@ -158,7 +158,7 @@ LEX_FORBIDDEN_IN_CN: dict[str, tuple[str, str, str | None]] = {
     "现金回赠": ("返现", "HK term; use 返现 in zh-CN", None),
     "现金回馈": ("返现", "TW term; use 返现 in zh-CN", None),
     "CP值": ("性价比", "TW expression; use 性价比 in zh-CN", None),
-    "公分": ("厘米", "TW unit; use 厘米 in zh-CN", r"(?<![办辦老不充主外按论])公分"),
+    "公分": ("厘米", "TW unit; use 厘米 in zh-CN", r"(?<![办辦老不充主外按论对對])公分"),
     "公尺": ("米", "TW unit; use 米 in zh-CN", r"(?<![办辦老不充主外按论])公尺"),
     "条款及细则": ("条款和条件 / 使用条款", "HK phrasing; use 使用条款 or 活动规则 in zh-CN", None),
 }
@@ -216,16 +216,20 @@ UK_SPELLINGS_IN_US = {
     "analyse": "analyze",
     "customise": "customize",
     "authorised": "authorized",
+    "litre": "liter",
+    "litres": "liters",
+    "aluminium": "aluminum",
+    "enrolment": "enrollment",
+    "fulfil": "fulfill",
+    "defence": "defense",
+    "offence": "offense",
+    "travelling": "traveling",
+    "cancelled": "canceled",
 }
 
 US_SPELLINGS_IN_GB = {
     "color": "colour",
     "colors": "colours",
-    "optimize": "optimise",
-    "optimized": "optimised",
-    "optimizing": "optimising",
-    "organization": "organisation",
-    "organizations": "organisations",
     "center": "centre",
     "centers": "centres",
     "behavior": "behaviour",
@@ -236,16 +240,44 @@ US_SPELLINGS_IN_GB = {
     "favors": "favours",
     "favorite": "favourite",
     "favorites": "favourites",
-    "realize": "realise",
-    "realized": "realised",
     "analyze": "analyse",
-    "customize": "customise",
-    "authorized": "authorised",
     "canceled": "cancelled",
     "traveler": "traveller",
     "travelers": "travellers",
     "gray": "grey",
+    "liter": "litre",
+    "liters": "litres",
+    "aluminum": "aluminium",
+    "enrollment": "enrolment",
+    "fulfill": "fulfil",
+    "defense": "defence",
+    "offense": "offence",
+    "traveling": "travelling",
 }
+
+# Valid under Oxford (-ize) UK house style; emit advisory WARN rather than hard ERROR in en-GB.
+OXFORD_IZE_IN_GB = {
+    "optimize": "optimise",
+    "optimized": "optimised",
+    "optimizing": "optimising",
+    "organization": "organisation",
+    "organizations": "organisations",
+    "realize": "realise",
+    "realized": "realised",
+    "customize": "customise",
+    "authorized": "authorised",
+}
+
+HTML_TAG_NAMES = (
+    "a|abbr|article|aside|b|blockquote|br|button|caption|code|dd|div|dl|dt|em|"
+    "figcaption|figure|footer|form|h[1-6]|head|header|hr|html|i|iframe|img|input|"
+    "label|li|link|main|mark|meta|nav|ol|option|p|pre|s|script|section|select|"
+    "small|span|strong|style|sub|sup|svg|table|tbody|td|textarea|tfoot|th|thead|"
+    "title|tr|u|ul"
+)
+HTML_TAG_RE = re.compile(rf"</?(?:{HTML_TAG_NAMES})(?:\s+[^>\n]*)?/?>", re.I)
+ALLOWED_GLOSSARY_KEYS = frozenset({"do_not_translate", "forbidden_variants", "required_terms", "proof_lines"})
+GLOSSARY_TYPO_KEYS = frozenset({"proof_line", "required_term", "forbidden_variant", "dnt"})
 
 LEGAL_CN_WATCHLIST = [
     "国家级", "最高级", "最佳", "顶级", "极品", "极致", "绝无仅有",
@@ -301,10 +333,16 @@ def _blank_span(chars: list[str], start: int, end: int) -> None:
 
 def _dnt_pattern(term: str) -> str:
     esc = re.escape(term)
-    if re.match(r"^[A-Za-z0-9_]", term):
-        esc = r"(?<![A-Za-z0-9_])" + esc
-    if re.search(r"[A-Za-z0-9_]$", term):
-        esc = esc + r"(?![A-Za-z0-9_])"
+    if re.match(r"^[0-9]", term):
+        esc = r"(?<![A-Za-z0-9_.\u00C0-\u024F])" + esc
+    elif re.match(r"^[A-Za-z_\u00C0-\u024F]", term):
+        esc = r"(?<![A-Za-z0-9_\u00C0-\u024F])" + esc
+    elif re.match(r"^[$£€¥]", term):
+        esc = r"(?<![A-Za-z\u00C0-\u024F])" + esc
+    if re.search(r"[0-9]$", term):
+        esc = esc + r"(?![A-Za-z0-9_\u00C0-\u024F]|\.\d|,\d)"
+    elif re.search(r"[A-Za-z_\u00C0-\u024F]$", term):
+        esc = esc + r"(?![A-Za-z0-9_\u00C0-\u024F])"
     return esc
 
 
@@ -333,20 +371,33 @@ def mask_protected_spans(text: str, dnt_terms: Iterable[str] = ()) -> tuple[str,
     # Emails
     for m in re.finditer(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", text):
         _blank_span(chars, m.start(), m.end())
-    # HTML opening/closing tags (preserve inner text, mask tag attributes like align="centre")
-    for m in re.finditer(r"</?[A-Za-z][A-Za-z0-9-]*(?:\s+[^>\n]*)?>", text):
+    # Real HTML opening/closing tags only (avoid masking math/template expressions like R<T and colour>grey)
+    for m in HTML_TAG_RE.finditer(text):
         _blank_span(chars, m.start(), m.end())
 
     masked_without_dnt = "".join(chars)
 
-    # User DNT terms
+    # User DNT terms (mask case-insensitively so wrong-cased DNT triggers GLOSS-CASE-001 without conflicting SPELL-*)
     for term in dnt_terms:
         if isinstance(term, str) and term:
             pat = _dnt_pattern(term)
-            for m in re.finditer(pat, masked_without_dnt):
+            for m in re.finditer(pat, masked_without_dnt, re.I):
                 _blank_span(chars, m.start(), m.end())
 
     return masked_without_dnt, "".join(chars)
+
+
+def _strip_proof_invisible_spans(text: str) -> str:
+    """Remove fenced code, HTML comments, inline code, and real HTML tags while keeping
+    newlines and visible URLs/emails intact for exact-line proof matching."""
+    def keep_newlines(m: re.Match[str]) -> str:
+        return "\n" * m.group(0).count("\n")
+
+    cleaned = re.sub(r"```[\s\S]*?```", keep_newlines, text)
+    cleaned = re.sub(r"<!--[\s\S]*?-->", keep_newlines, cleaned)
+    cleaned = re.sub(r"`[^`\n]+`", "", cleaned)
+    cleaned = HTML_TAG_RE.sub("", cleaned)
+    return cleaned
 
 
 def offset_to_line_col(text: str, offset: int) -> tuple[int, int]:
@@ -361,15 +412,27 @@ def _extract_glossary_lists(glossary: dict | None) -> tuple[list[str], ...]:
         return [], [], [], []
     if not isinstance(glossary, dict):
         raise ValueError("Glossary JSON root must be an object.")
-    inner = glossary.get("glossary", glossary)
-    if not isinstance(inner, dict):
-        raise ValueError("Nested glossary must be an object.")
+    if "glossary" in glossary:
+        inner = glossary["glossary"]
+        if not isinstance(inner, dict):
+            raise ValueError("Nested glossary must be an object.")
+        mixed = sorted(ALLOWED_GLOSSARY_KEYS & set(glossary.keys()))
+        if mixed:
+            raise ValueError(f"Do not mix top-level and nested glossary check keys: {', '.join(mixed)}.")
+        unknown_nested = sorted(set(inner.keys()) - ALLOWED_GLOSSARY_KEYS)
+        if unknown_nested:
+            raise ValueError(f"Unknown key(s) inside nested glossary: {', '.join(unknown_nested)}.")
+    else:
+        inner = glossary
+        typos = sorted(GLOSSARY_TYPO_KEYS & set(inner.keys()))
+        if typos:
+            raise ValueError(f"Unrecognized glossary key(s): {', '.join(typos)}. Expected one of: {', '.join(sorted(ALLOWED_GLOSSARY_KEYS))}.")
 
     def strings(key: str) -> list[str]:
         values = inner.get(key, [])
         if not isinstance(values, list) or not all(isinstance(x, str) for x in values):
             raise ValueError(f"{key} must be a list of strings.")
-        if key in ("proof_lines", "required_terms") and any(
+        if key in ("proof_lines", "required_terms", "forbidden_variants") and any(
             not x.strip() or len(x.splitlines()) != 1 or x != x.strip() for x in values
         ):
             raise ValueError(f"{key} entries must be nonempty, trimmed single lines.")
@@ -467,11 +530,20 @@ def lint_text(
                 "PRON-ZH-001", "WARN", has_nin.start(), "你 / 您",
                 "Editorial register consistency",
                 "Document mixes second-person pronouns '你' and '您'.",
-                "Standardize on either '您' (formal/B2B) or '你' (consumer/casual) within the same asset.",
+                "Verify whether this is an intentional layer shift (e.g., dialogue vs. terms) or unintentional register drift.",
+            )
+
+        # Percentage range missing first % across Chinese locales (ignore 0-100% or hyphenated model numbers)
+        for m in re.finditer(r"(?<![%\w-])([1-9]\d*(?:\.\d+)?)\s*[–—~-]\s*\d+(?:\.\d+)?%", masked):
+            add(
+                "NUM-PCT-001", "WARN", m.start(), m.group(0),
+                "GB/T 15835-2011 / Chinese numeric clarity",
+                "Percentage range omits the first '%' sign.",
+                "Include both '%' signs (e.g., 20%–30% or 20%至30%).",
             )
 
         # Discount direction error: 高达/高達 + X折
-        for m in re.finditer(r"高[达達]\s*(?:\d(?:\.\d{1,2})?|\d{2}|[零〇一二兩两三四五六七八九]{1,2})\s*折(?![叠疊合算舊])", masked):
+        for m in re.finditer(r"高[达達]\s*(?:\d(?:\.\d{1,2})?|\d{2}|[零〇一二兩两三四五六七八九]{1,2})\s*折(?![叠疊合算舊旧扣價价頁页線线弯彎射损損断斷屏伞傘臂门門角痕边邊梯])", masked):
             add(
                 "NUM-DISC-DIR-001", "ERROR", m.start(), m.group(0),
                 "Chinese commercial discount convention",
@@ -502,14 +574,6 @@ def lint_text(
             pat = pat_override or re.escape(term)
             for m in re.finditer(pat, masked):
                 add("LEX-CN-001", "ERROR", m.start(), term, "Mainland zh-CN lexicon", note, fix)
-        # Percentage range missing first % (ignore 0-100% or hyphenated model numbers)
-        for m in re.finditer(r"(?<![%\w-])([1-9]\d*(?:\.\d+)?)\s*[–—~-]\s*\d+(?:\.\d+)?%", masked):
-            add(
-                "NUM-PCT-001", "WARN", m.start(), m.group(0),
-                "GB/T 15835-2011",
-                "Percentage range omits the first '%' sign.",
-                "Include both '%' signs (e.g., 20%–30% or 20%至30%).",
-            )
         # PRC Ad Law watchlist
         for term in LEGAL_CN_WATCHLIST:
             for m in re.finditer(re.escape(term), masked):
@@ -618,7 +682,7 @@ def lint_text(
             # Cap. 362 promotional offer check (ignore standalone SaaS '免費試用' / '免費下載')
             cleaned_promo = re.sub(r"免費(?:試用|下載|註冊|開戶|更新|升級)", lambda m: " " * len(m.group(0)), masked)
             has_promo = re.search(r"免費|回贈|原價|優惠", cleaned_promo)
-            has_tnc = re.search(r"條款(?:及|與)?細則|受(?:有關|相關)?條款(?:及細則)?約束", masked)
+            has_tnc = re.search(r"條款(?:及|與)?細則|受(?:有關|相關)?條款(?:及細則)?約束|以實際條款為準", masked)
             if has_promo and not has_tnc:
                 add(
                     "LEGAL-HK-001", "WARN", has_promo.start(), has_promo.group(0),
@@ -638,7 +702,18 @@ def lint_text(
         for bad_sp, good_sp in spell_map.items():
             for m in re.finditer(rf"\b{bad_sp}\b", masked, re.I):
                 word = m.group(0)
-                is_proper_noun_candidate = word[0].isupper() and m.start() > 0 and masked[m.start() - 1] == " " and re.search(r"[A-Z][a-z]+\s+$", masked[max(0, m.start() - 25):m.start()])
+                line_start = masked.rfind("\n", 0, m.start()) + 1
+                line_end = masked.find("\n", m.end())
+                line_str = masked[line_start: len(masked) if line_end == -1 else line_end]
+                title_case_line = len(re.findall(r"\b[A-Z][a-z]+", line_str)) >= 3 and not re.search(r"\b[a-z]{4,}\b", line_str)
+                is_proper_noun_candidate = (
+                    not title_case_line
+                    and bad_sp in {"centre", "centres", "center", "centers", "programme", "programmes", "organisation", "organisations"}
+                    and word[0].isupper()
+                    and m.start() > 0
+                    and masked[m.start() - 1] == " "
+                    and bool(re.search(r"[A-Z][a-z]+\s+$", masked[max(0, m.start() - 25):m.start()]))
+                )
                 sev = "WARN" if is_proper_noun_candidate else "ERROR"
                 add(
                     spell_rule, sev, m.start(), word,
@@ -646,16 +721,31 @@ def lint_text(
                     f"{src_label} spelling '{word}' detected in {locale} copy.",
                     f"Use {dst_label} spelling '{good_sp}' (ignore if part of an official proper noun).",
                 )
+        if locale == "en-GB":
+            for ize_sp, ise_sp in OXFORD_IZE_IN_GB.items():
+                for m in re.finditer(rf"\b{ize_sp}\b", masked, re.I):
+                    word = m.group(0)
+                    add(
+                        "SPELL-GB-001", "WARN", m.start(), word,
+                        "en-GB orthography (-ise vs. Oxford -ize)",
+                        f"'-ize' spelling '{word}' found in en-GB copy (valid under Oxford house style).",
+                        f"Use '{ise_sp}' if following -ise house style, or keep consistent Oxford -ize.",
+                    )
         # Ambiguous numeric date MM/DD/YY or DD/MM/YYYY (exclude RAM/spec ratios like 4/8/16 GB)
         for m in re.finditer(r"\b(?:0?[1-9]|[12]\d|3[01])/(?:0?[1-9]|[12]\d|3[01])/(?:\d{2}|\d{4})\b", masked):
-            tail = masked[m.end():m.end() + 8]
-            if re.match(r"\s*(?:GB|TB|MB|GHz|MHz|vCPU|cores)\b", tail, re.I):
+            tail = masked[m.end():m.end() + 14]
+            if re.match(
+                r"[\s-]*(?:GB|TB|MB|GHz|MHz|Mbps|Gbps|vCPU|cores|kW|MW|W|kWh|Wh|Ah|mAh|kVA|V|A|Hz|L|mL|μL|uL|kg|g|mg|μg|mcg|mm|cm|m|km|mi|μm|um|m²|m2|bar|MPa|kPa|psi|rpm|hp|Nm|N·m|dB|ppm|°C|℃|oz|gal|lb|lbs|ft|in|liter|litre|seats|users|ports|port|channels|years|months|days)\b",
+                tail,
+                re.I,
+            ):
                 continue
+            date_ex = "5 April 2026" if locale == "en-GB" else "April 5, 2026"
             add(
                 "DATE-EN-001", "WARN", m.start(), m.group(0),
                 "PlainLanguage.gov / global date clarity",
                 f"Ambiguous numeric date '{m.group(0)}' (MM/DD vs DD/MM confusion).",
-                "Spell out the month and four-digit year (e.g., April 5, 2026).",
+                f"Spell out the month and four-digit year (e.g., {date_ex}).",
             )
         # Sensory-only & vague links (WCAG)
         for m in re.finditer(r"\bclick\s+here\b", masked, re.I):
@@ -699,13 +789,19 @@ def lint_text(
         for term in required:
             if not re.search(_dnt_pattern(term), masked_no_dnt):
                 add("GLOSS-MISSING-001", "ERROR", 0, term, "Approved surface",
-                    "Required visible term missing or changed. Check this build and placement.")
+                    "Required visible term missing or changed. Check this release and placement.")
         if proof:
             occurrences: dict[str, list[int]] = {}
+            proof_text = _strip_proof_invisible_spans(text)
+            raw_lines = text.split("\n")
+            proof_lines_split = proof_text.split("\n")
             offset = 0
-            for line in masked_no_dnt.splitlines(keepends=True):
-                occurrences.setdefault(line.strip(), []).append(offset + len(line) - len(line.lstrip()))
-                offset += len(line)
+            for raw_line, clean_line in zip(raw_lines, proof_lines_split):
+                stripped = clean_line.strip()
+                if stripped:
+                    leading = len(raw_line) - len(raw_line.lstrip(" \t"))
+                    occurrences.setdefault(stripped, []).append(offset + leading)
+                offset += len(raw_line) + 1
             for expected in proof:
                 positions = occurrences.get(expected, [])
                 if len(positions) != 1:
@@ -723,9 +819,9 @@ def lint_text(
                         term,
                     )
         for bad in forbidden_variants:
-            for m in re.finditer(re.escape(bad), masked_no_dnt):
+            for m in re.finditer(_dnt_pattern(bad), masked_no_dnt, re.I):
                 add(
-                    "GLOSS-FORB-001", "ERROR", m.start(), bad,
+                    "GLOSS-FORB-001", "ERROR", m.start(), m.group(0),
                     "User Brand Glossary",
                     f"Forbidden glossary variant '{bad}' detected.",
                     "Replace with approved glossary term.",
@@ -734,24 +830,30 @@ def lint_text(
     # --- 4. Optional bilingual discount math check (EN source -> ZH target) ---
     if source_text and locale.startswith("zh-"):
         src_pcts: list[float] = []
+        # Extract both endpoints of ranges (e.g., "15%–25% off", "Save 15% to 25%") as well as single percentages.
         for m in re.finditer(
-            r"(?:(?<![\d.])(\d+(?:\.\d+)?)%\s*off\b|\bsave\s+(?:up\s+to\s+)?(\d+(?:\.\d+)?)%)",
+            r"(?:(?<![\d.])(\d+(?:\.\d+)?)%?\s*(?:[–—~-]|\bto\b)\s*(\d+(?:\.\d+)?)%\s*off\b"
+            r"|(?<![\d.])(\d+(?:\.\d+)?)%\s*off\b"
+            r"|\bsave\s+(?:up\s+to\s+)?(\d+(?:\.\d+)?)%?\s*(?:[–—~-]|\bto\b)\s*(\d+(?:\.\d+)?)%"
+            r"|\bsave\s+(?:up\s+to\s+)?(\d+(?:\.\d+)?)%)",
             source_text,
             re.I,
         ):
-            val = float(m.group(1) or m.group(2))
-            if 0 <= val <= 100:
-                src_pcts.append(val)
+            for grp in m.groups():
+                if grp is not None:
+                    val = float(grp)
+                    if 0 <= val <= 100:
+                        src_pcts.append(val)
         if src_pcts:
             expected_zhes = {(100.0 - p) / 10.0 for p in src_pcts}
             target_discounts = []
             # Arabic numeral 折, including decimal and compact two-digit forms.
-            for m in re.finditer(r"(?<![\d.])(\d(?:\.\d{1,2})?|\d{2})\s*折(?![叠疊合算舊扣價頁線])", masked):
+            for m in re.finditer(r"(?<![\d.])(\d(?:\.\d{1,2})?|\d{2})\s*折(?![叠疊合算舊旧扣價价頁页線线弯彎射损損断斷屏伞傘臂门門角痕边邊梯])", masked):
                 raw = m.group(1)
                 zhe = float(raw) / 10.0 if (len(raw) == 2 and "." not in raw and raw != "10") else float(raw)
                 target_discounts.append((m, zhe))
             # Hanzi shorthand: 八折, 八五折, 八八折, 零折.
-            for m in re.finditer(r"(?<![零〇一二兩两三四五六七八九十百點点])([零〇一二兩两三四五六七八九])([零〇一二兩两三四五六七八九]?)\s*折(?![叠疊合算舊扣價頁線])", masked):
+            for m in re.finditer(r"(?<![零〇一二兩两三四五六七八九十百點点])([零〇一二兩两三四五六七八九])([零〇一二兩两三四五六七八九]?)\s*折(?![叠疊合算舊旧扣價价頁页線线弯彎射损損断斷屏伞傘臂门門角痕边邊梯])", masked):
                 zhe = HANZI_DIGITS[m.group(1)] + (HANZI_DIGITS[m.group(2)] / 10 if m.group(2) else 0)
                 target_discounts.append((m, zhe))
             for m, zhe in target_discounts:

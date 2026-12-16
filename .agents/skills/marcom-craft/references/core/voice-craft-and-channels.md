@@ -15,4 +15,8 @@ Draft a plain proposition for yourself. Find the smallest observable event that 
 | Press and sales sheets | Give a journalist the event, place, timing and verified consequence first. Include only supplied quotes and contacts. For a buyer circulating a sheet, make implementation, costs and evidence legible without the presenter. |
 | In-product promotion | Describe what the next action really does. Distinguish opening, allowing, running, committing and undoing. Name a visible destination and offer a respectful way out. |
 
+## Headings, labels and buttons
+
+Distinguish selling headlines from bounded labels (eyebrows, section titles, navigation items, buttons, standalone links, table headers and chart keys). Bounded labels already have visual edges: do not carry a headline's terminal period into them, and remove redundant quotation or corner-bracket marks around product or feature names in headings, comparison cells and links unless part of a verbatim quote or official title. Keep buttons and CTA links crisp and accurate—never pad a clear link with redundant brand words or an invented destination. Whether standalone selling headlines take a terminal period is a brand house-style choice; match approved samples or omit by default.
+
 Test the voice under pressure. Can a playful line stay funny without a fabricated comparison? Can a technical reader reproduce the boundary? Does the luxury insert invite a second reading without explaining its own positioning? An operational notice can be recognisably human without sounding excited about a loss.

@@ -1,0 +1,210 @@
+[
+  {
+    "id": "X01",
+    "industry": "Industrial Manufacturing",
+    "split": "remediation_reverify",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X02",
+    "industry": "Chemical / Coatings",
+    "split": "remediation_reverify",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X03",
+    "industry": "Automotive",
+    "split": "remediation_reverify",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X04",
+    "industry": "SaaS",
+    "split": "remediation_reverify",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X05",
+    "industry": "Financial Services",
+    "split": "remediation_reverify",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/locales/en-GB.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X06",
+    "industry": "Consumer Electronics",
+    "split": "remediation_reverify",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/core/localization-and-transcreation.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X07",
+    "industry": "Creative Control (Specialty Coffee)",
+    "split": "remediation_reverify",
+    "expect_technical_editorial": false,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": false,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X08",
+    "industry": "Life Sciences / Clinical Diagnostics",
+    "split": "holdout",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/localization-and-transcreation.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  },
+  {
+    "id": "X09",
+    "industry": "Industrial Energy Storage (B2B)",
+    "split": "holdout",
+    "expect_technical_editorial": true,
+    "v1.1.0_draft_loaded": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_draft_loaded_device_editorial": false,
+    "v1.1.0_rc_r2_loaded": [
+      "SKILL.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/core/localization-and-transcreation.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.1.0_rc_r2_loaded_technical_editorial": true,
+    "exact_routing_match": true
+  }
+]

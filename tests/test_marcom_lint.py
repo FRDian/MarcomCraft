@@ -209,6 +209,203 @@ class TestMarcomLint(unittest.TestCase):
         self.assertIn("GLOSS-CASE-001", ids)
         self.assertIn("GLOSS-FORB-001", ids)
 
+    # --- required_terms & proof_lines dedicated regressions ---
+    def test_required_terms_presence_case_masking_and_dnt_interaction(self):
+        glossary = {
+            "do_not_translate": ["Color Dock"],
+            "required_terms": ["Color Dock", "Annual plans"],
+        }
+        # Present visibly in en-GB: passes both required_terms and UK spelling protection via DNT
+        clean = "The Color Dock ships with Annual plans for UK teams."
+        self.assertEqual(marcom_lint.lint_text(clean, "en-GB", glossary=glossary), [])
+
+        # Missing or wrong case triggers GLOSS-MISSING-001
+        wrong_case = "The color dock ships with annual plans for UK teams."
+        findings = marcom_lint.lint_text(wrong_case, "en-GB", glossary=glossary)
+        missing = [f.matched_text for f in findings if f.rule_id == "GLOSS-MISSING-001"]
+        self.assertEqual(missing, ["Color Dock", "Annual plans"])
+        self.assertIn("GLOSS-CASE-001", self.rule_ids(findings))
+        # Wrong-cased DNT must not also emit contradictory UK SPELL-GB-001
+        self.assertNotIn("SPELL-GB-001", self.rule_ids(findings))
+
+        # Term hidden only inside URL, inline code or HTML comment must NOT satisfy required_terms
+        hidden = "Visit https://example.com/Color-Dock or `Color Dock` <!-- Annual plans --> today."
+        hidden_missing = [
+            f.matched_text
+            for f in marcom_lint.lint_text(hidden, "en-GB", glossary=glossary)
+            if f.rule_id == "GLOSS-MISSING-001"
+        ]
+        self.assertEqual(hidden_missing, ["Color Dock", "Annual plans"])
+
+    def test_required_terms_numeric_currency_and_forbidden_variant_boundaries(self):
+        # Decimal / currency boundary bypass regressions (C2)
+        num_glossary = {"required_terms": ["5%", "15 kW", "$19.00"]}
+        bad_nums = "Save 2.5% today on 0.15 kW units at HK$19.00 per month."
+        missing = [
+            f.matched_text
+            for f in marcom_lint.lint_text(bad_nums, "en-US", glossary=num_glossary)
+            if f.rule_id == "GLOSS-MISSING-001"
+        ]
+        self.assertEqual(missing, ["5%", "15 kW", "$19.00"])
+
+        good_nums = "Save 5% today on 15 kW units at $19.00 per month."
+        self.assertEqual(marcom_lint.lint_text(good_nums, "en-US", glossary=num_glossary), [])
+
+        # Forbidden variants must enforce word boundaries and be case-insensitive
+        forb_glossary = {"forbidden_variants": ["Colour Dock", "Pro", "app"]}
+        self.assertEqual(
+            marcom_lint.lint_text("Production approach works cleanly.", "en-US", glossary=forb_glossary),
+            [],
+        )
+        forb_hits = [
+            f.matched_text
+            for f in marcom_lint.lint_text("The colour dock ships now.", "en-US", glossary=forb_glossary)
+            if f.rule_id == "GLOSS-FORB-001"
+        ]
+        self.assertEqual(forb_hits, ["colour dock"])
+
+    def test_proof_lines_exact_once_duplicates_whitespace_and_markers(self):
+        glossary = {
+            "glossary": {
+                "proof_lines": [
+                    "Up to 15 kW continuous¹",
+                    "¹ Rated at 23 °C ambient.",
+                    "© 2027 Sitka Works",
+                    "Terms at https://example.com/terms",
+                ],
+            }
+        }
+        # Exact single occurrence per line with outer whitespace, CRLF, inline HTML comment, tags, and visible URL passes
+        good = (
+            "  <p>Up to 15 kW continuous¹</p>  \r\n"
+            "¹ Rated at 23 °C ambient.\r\n"
+            "\t© 2027 Sitka Works <!-- approved -->\r\n"
+            "Terms at https://example.com/terms\r\n"
+        )
+        self.assertEqual(marcom_lint.lint_text(good, "en-US", glossary=glossary), [])
+
+        # Altered footnote marker fails PROOF-LINE-001
+        bad_marker = (
+            "Up to 15 kW continuous²\n"
+            "¹ Rated at 23 °C ambient.\n"
+            "© 2027 Sitka Works\n"
+            "Terms at https://example.com/terms\n"
+        )
+        marker_findings = [
+            f for f in marcom_lint.lint_text(bad_marker, "en-US", glossary=glossary)
+            if f.rule_id == "PROOF-LINE-001"
+        ]
+        self.assertEqual(len(marker_findings), 1)
+        self.assertEqual(marker_findings[0].matched_text, "Up to 15 kW continuous¹")
+        self.assertEqual(marker_findings[0].line, 1)
+
+        # Duplicate approved line fails PROOF-LINE-001 and points to the duplicate occurrence
+        dup = (
+            "Up to 15 kW continuous¹\n"
+            "¹ Rated at 23 °C ambient.\n"
+            "© 2027 Sitka Works\n"
+            "  © 2027 Sitka Works\n"
+            "Terms at https://example.com/terms\n"
+        )
+        dup_findings = [
+            f for f in marcom_lint.lint_text(dup, "en-US", glossary=glossary)
+            if f.rule_id == "PROOF-LINE-001"
+        ]
+        self.assertEqual(len(dup_findings), 1)
+        self.assertEqual(dup_findings[0].matched_text, "© 2027 Sitka Works")
+        self.assertEqual(dup_findings[0].line, 4)
+        self.assertEqual(dup_findings[0].col, 3)
+
+        # Proof line hidden inside HTML comment must NOT pass
+        commented = (
+            "Up to 15 kW continuous¹\n"
+            "<!-- ¹ Rated at 23 °C ambient. -->\n"
+            "© 2027 Sitka Works\n"
+            "Terms at https://example.com/terms\n"
+        )
+        comment_ids = [
+            f.matched_text
+            for f in marcom_lint.lint_text(commented, "en-US", glossary=glossary)
+            if f.rule_id == "PROOF-LINE-001"
+        ]
+        self.assertEqual(comment_ids, ["¹ Rated at 23 °C ambient."])
+
+    def test_invalid_required_terms_and_proof_lines_schema_rejected(self):
+        bad_glossaries = [
+            {"required_terms": [""]},
+            {"required_terms": ["  leading space"]},
+            {"required_terms": ["line1\nline2"]},
+            {"proof_lines": ["   "]},
+            {"proof_lines": ["trailing space "]},
+            {"proof_lines": ["line1\nline2"]},
+            {"proof_lines": "not-a-list"},
+            {"forbidden_variants": ["   "]},
+            {"glossary": {"do_not_translate": ["Pulse"]}, "proof_lines": ["© 2027 Sitka Works"]},
+            {"glossary": {"proof_line": ["© 2027 Sitka Works"]}},
+            {"proof_line": ["© 2027 Sitka Works"]},
+        ]
+        for bad in bad_glossaries:
+            with self.assertRaises(ValueError, msg=f"Expected ValueError for {bad!r}"):
+                marcom_lint.lint_text("Sample text.", "en-US", glossary=bad)
+
+        # CLI exits with code 2 on malformed proof_lines JSON without traceback
+        with tempfile.TemporaryDirectory() as tmp:
+            gpath = Path(tmp) / "bad_glossary.json"
+            gpath.write_text(json.dumps({"proof_lines": ["line1\nline2"]}), encoding="utf-8")
+            res = subprocess.run(
+                [sys.executable, "-B", str(LINTER_PATH), "--locale", "en-US", "--glossary", str(gpath)],
+                input="Sample text.",
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 2)
+            self.assertNotIn("Traceback", res.stderr)
+
+    # --- Cross-industry technical copy regressions ---
+    def test_cross_industry_technical_specs_no_false_positives(self):
+        # Industrial, chemical/coatings, automotive, life sciences, finance, SaaS copy
+        en_industrial = (
+            "Available in 5/10/20 kW continuous ratings, 1/5/20 L containers, and 4/8/16 bar manifolds. "
+            "Also offered in 5/10/20 mg tablets, 5/10/20 μm films, 10/20/30 dB pads, and 4/8/16-port switches. "
+            "Flow meter output reaches 420 N·m at 1,500 rpm; Representative 5.9% APR (variable)."
+        )
+        self.assertEqual(marcom_lint.lint_text(en_industrial, "en-GB"), [])
+        self.assertEqual(marcom_lint.lint_text(en_industrial, "en-US"), [])
+
+        # Chinese technical non-discount compounds (折旧 / 折弯 / 折射 / 折页 / 折线 / 折屏) + lignin/keratin + corporate banking
+        cn_tech = "3 折旧周期测算、2 折弯工艺、3 折页手册、2 折线图、3 折屏测试、木质素与角质素配方，对公分账清晰，购机享 8 折优惠。"
+        self.assertEqual(marcom_lint.lint_text(cn_tech, "zh-CN", source_text="20% off industrial kit."), [])
+
+        # English discount range (15%–25% off -> 7.5 折 to 8.5 折)
+        range_findings = marcom_lint.lint_text("全场享 7.5 折至 8.5 折优惠。", "zh-CN", source_text="15%–25% off all items.")
+        self.assertNotIn("NUM-DISC-001", self.rule_ids(range_findings))
+
+        # HK finance/engineering/biotech compounds + 以實際條款為準
+        hk_fin_ind = "行內存款利率保留兩個小數位，對公分行同步受理，雙閉環控制維持管內存液 23 °C，以實際條款為準。"
+        self.assertEqual(marcom_lint.lint_text(hk_fin_ind, "zh-HK", register_mode="formal"), [])
+
+        # TW biotech/engineering/chemical compounds
+        tw_bio_ind = "細胞內存在活性成分，可激活免疫反應；搭配木質素配方與閉環回收製程。"
+        self.assertEqual(marcom_lint.lint_text(tw_bio_ind, "zh-TW"), [])
+
+    def test_en_gb_oxford_ize_title_case_date_and_math_angle_brackets(self):
+        # Oxford -ize in en-GB is WARN (not hard ERROR); unambiguous US spellings remain ERROR
+        ox = marcom_lint.lint_text("Optimize your organization's workflow.", "en-GB")
+        self.assertTrue(all(f.severity == "WARN" and f.rule_id == "SPELL-GB-001" for f in ox))
+
+        # Title Case headline must still hard-ERROR on unambiguous US spelling in en-GB
+        tc = marcom_lint.lint_text("Choose Your Color Palette", "en-GB")
+        self.assertTrue(any(f.rule_id == "SPELL-GB-001" and f.severity == "ERROR" for f in tc))
+
+        # en-GB date suggestion uses UK day-first format
+        dt = marcom_lint.lint_text("Launch on 05/04/2026.", "en-GB")
+        self.assertTrue(any(f.rule_id == "DATE-EN-001" and "5 April 2026" in f.suggested_fix for f in dt))
+
+        # Math angle brackets must not mask subsequent spelling errors
+        math_txt = "Where R<T and colour>grey in US copy."
+        self.assertIn("SPELL-EN-001", self.rule_ids(marcom_lint.lint_text(math_txt, "en-US")))
+
     # --- CLI exit codes & error handling ---
     def test_cli_exit_codes_and_stdin(self):
         # Clean stdin -> exit 0

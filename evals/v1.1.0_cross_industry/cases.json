@@ -1,0 +1,55 @@
+{
+  "suite": "v1.1.0_cross_industry",
+  "purpose": "Compare pre-refactor v1.1.0 draft (opt-in device-editorial.md) against refactored v1.1.0 RC (cross-industry technical-editorial.md + decoupled core/locale architecture) across 6 industries plus 1 pure-creative routing control.",
+  "cases": [
+    {
+      "id": "X01",
+      "industry": "Industrial Manufacturing",
+      "locales": ["en-US"],
+      "expect_technical_editorial": true,
+      "prompt": "Review and rewrite the draft product-sheet excerpt and three standalone spec tiles below for US plant engineers (en-US). Keep the voice crisp, technical, and non-hype. Return the revised copy first, followed by concise P0–P3 editorial notes for the product manager.\n\nVerified engineering sheet:\n- Product: TorqFlow H65 variable-speed hydraulic drive (available in 5/10/20 kW lineup; this sheet covers the H65 unit).\n- Power: 18.5 kW continuous duty (S1); 26 kW peak overload for up to 30 seconds.\n- Torque: 540 N·m rated shaft torque at 1,200 rpm.\n- Max continuous working pressure: 21 MPa.\n- Port connection: DN 65 nominal flange (actual internal bore: 68.8 mm).\n- Pricing: Distributor list $4,200.00 to $6,850.50 depending on manifold kit, ex-works Ohio (freight and local tax excluded). Not direct retail.\n- Performance curve graphic shows 18.5 kW at 1,200 rpm; draft copy never mentions the rpm.\n\nDraft to fix:\nEyebrow: HYDRAULIC DRIVES.\nHero headline: High torque for continuous press lines.\nSpec Tile 1: 26 KW OUTPUT\nSpec Tile 2: 540 NM TORQUE\nSpec Tile 3: 65MM BORE · 21 MPA\nBody: The TorqFlow H65 drives up to 4 identical press heads across 4 models, delivering 26 kW of continuous power and 540 Nm torque in a compact 600x400x320mm footprint. Priced from $4200–6850.50.\nCTA link: View “TorqFlow H65”."
+    },
+    {
+      "id": "X02",
+      "industry": "Chemical / Coatings",
+      "locales": ["zh-CN"],
+      "expect_technical_editorial": true,
+      "prompt": "请为中国内地（zh-CN）建材渠道审核并改写以下外墙弹性抗霉涂料的电商详情页首屏、两枚独立卖点徽章与底部注释（回校场景）。先给可直接发布的改写稿，再附简明审校意见。\n\n已核实研发数据：\n- 产品名：盾涂 ShieldCoat E80 外墙弹性面漆（包装规格：5 L / 18 L 桶装）。\n- 理论涂布率：8–10 m²/L/遍（在平整、已刷底漆的水泥砂浆基层上测得；粗糙或未封闭墙面耗漆量更高）。\n- 干燥时间：表干 45 分钟，重涂间隔 4 小时（测试条件：23 °C、相对湿度 50%）。\n- 膜厚：推荐干膜厚度 80 μm（对应湿膜厚度约 180 μm）。\n- 未提供 ISO 或 ASTM 标准编号；研发仅确认上述内部实验室测试数据。\n- 此前修订删掉了原注释 2（原注释 2 为耐候年限说明），但校样未重排注释编号。\n\n待审核校样：\n眉题：外墙涂装方案。\n主标题：全天候守护外墙，十年如新¹\n徽章 1：涂布率 10 m²/L\n徽章 2：45 分钟快干（符合 ISO 2813 标准）³\n正文：盾涂 ShieldCoat E80 干湿膜厚达 180 μm，一桶 18L 轻松刷遍 180 平米墙面。点击“立即查看盾涂”。\n注释：\n1. 数据来源于内部实验室，实测条件 23 °C、50% RH。\n3. 仅指表干时间，低温高湿环境将延长干燥。"
+    },
+    {
+      "id": "X03",
+      "industry": "Automotive",
+      "locales": ["en-GB", "zh-HK"],
+      "expect_technical_editorial": true,
+      "prompt": "Adapt and proof this electric crossover launch hero and showroom spec card for both UK (en-GB) and Hong Kong (zh-HK, formal written register). The brand's UK house style uses single quotation marks and spaced en dashes; its HK style does not force trailing full stops on short headlines and uses standard full-width parentheses. Return UK copy, HK copy, and concise flagging notes.\n\nVerified vehicle data:\n- Model: Veloce E7 electric crossover.\n- Pictured vehicle in hero artwork: AWD Performance trim with 20-inch alloy wheels (482 km / 300 miles WLTP combined; 19.4 kWh/100 km).\n- Headline range figure from brief: 560 km / 348 miles WLTP combined — applies ONLY to RWD Touring trim with 18-inch wheels (16.1 kWh/100 km).\n- Battery: 84 kWh gross capacity (79 kWh usable). Max DC fast-charging power: 200 kW (10%–80% in 28 min under optimal lab conditions).\n- UK pricing: From £44,950 OTR (RWD Touring); AWD Performance shown from £52,450 OTR (inc. VAT).\n- HK pricing: HK$348,800 起（RWD Touring，一換一計劃前車價須向香港經銷商核實）；AWD Performance 未公佈香港定價。中控螢幕解像度：2560 × 1440。\n\nSource draft (contains defects):\nHero (over AWD Performance photo): Go 348 miles on one charge.\nSpec card: 84 kW battery · 200 kWh fast charging · 2,560 x 1,440 display.\nUK CTA: Explore \"Veloce E7\" now.\nHK body draft: Veloce E7 一次充電續航 560 公里，配備 2,560×1,440 超清熒幕，HK$348,800 起，即時預訂享免費首年保養。"
+    },
+    {
+      "id": "X04",
+      "industry": "SaaS",
+      "locales": ["zh-TW", "en-US"],
+      "expect_technical_editorial": true,
+      "prompt": "Localize and audit this B2B observability SaaS pricing callout, feature walkthrough step, and standalone link for Taiwan (zh-TW), and provide a cleaned US English (en-US) source version. Return the clean en-US version, the zh-TW version, and concise flags.\n\nVerified product & offer facts:\n- Product: TraceGrid (do not translate). Lock casing.\n- Plans (annual billing): Starter $29.00/seat/month; Scale $49.50/seat/month; Enterprise custom pricing.\n- Promo (US & TW): New annual Scale workspaces get 20% off their first 12 months through June 30, 2027 (renews at standard Scale rate).\n- SLA: 99.95% monthly uptime SLA applies to Enterprise plan ONLY (not Starter or Scale).\n- Verified UI build (en-US & zh-TW): In the web console, the button reads “Export snapshot” (en-US) / 「匯出快照」(zh-TW). The draft's “Download report” does not exist in the UI.\n\nSource draft (contains defects):\nHeadline: 99.95% guaranteed uptime for every team.\nPricing line: Plans from $29–49.50/seat/mo. Save 20% on annual plans!\nWalkthrough: Open TraceGrid and click \"Download report\" to back up your workspace.\nStandalone link: Learn more about \"TraceGrid\".\nDraft zh-TW attempt to fix: 每個團隊皆享 99.95% 連線保證。年繳方案享高達二折優惠！打開「TraceGrid」點選「下載報表」。連結：探索「TraceGrid」。"
+    },
+    {
+      "id": "X05",
+      "industry": "Financial Services",
+      "locales": ["en-GB"],
+      "expect_technical_editorial": true,
+      "prompt": "Audit and rewrite this UK retail banking email (en-GB) promoting a flexible savings account and an optional personal loan cross-sell. Do not invent regulatory approvals or partner protections. Return the revised email first, then concise compliance/editorial flags.\n\nVerified product terms:\n- Issuer: Meridian Direct Bank UK (FSCS eligibility applies to eligible deposits up to £85,000 per person; do not claim FSCS covers loans).\n- Savings account: Meridian Flex Saver — 4.65% AER (variable), which includes a 0.90% fixed 12-month introductory bonus; reverts to 3.75% AER (variable) after 12 months. Minimum opening balance £1. Withdrawals permitted at any time.\n- Personal loan cross-sell: Representative 6.4% APR (variable) on loans of £7,500–£15,000 over 1–5 years (offered to at least 51% of accepted applicants; individual rates depend on credit assessment, 18+ UK residents).\n- Fee schedule: Standard UK Faster Payments £0.00; CHAPS same-day transfer £12.50.\n\nDraft to fix:\nSubject: Guaranteed 4.65% savings + 6.4% fixed loan rate.\nHero card: 4.65% AER.\nBody: Earn 4.65% guaranteed interest forever on your Meridian Flex Saver, and borrow £7,500–15,000 at 6.4% APR for every approved customer. Transfers cost £0–£12.50. Both savings and loans are protected under UK FSCS. Click here to apply.\nFootnote 1: Rate includes bonus. (Note: no marker ¹ appears in body; body has a stray superscript ² after APR.)"
+    },
+    {
+      "id": "X06",
+      "industry": "Consumer Electronics",
+      "locales": ["en-US", "zh-CN"],
+      "expect_technical_editorial": true,
+      "prompt": "Proof and revise this portable studio monitor & USB-C power hub product-page section for US English (en-US) and Mainland China (zh-CN). Return both revised versions first, then brief editorial notes.\n\nVerified specs:\n- Product: LumaDock 16 (do not translate).\n- Display: 16-inch class nominal panel; actual measured diagonal is 15.8 inches (rounded corners); native resolution 2560 × 1440.\n- Power & battery: 100 W USB-C PD passthrough output; integrated 74 Wh lithium battery (up to 6 hours video playback at 50% brightness in internal lab test, October 2026).\n- Connectivity & storage: USB-C 10 Gbps data port; internal 2 TB NVMe bay (formatted capacity lower; 1 TB = 1 trillion bytes).\n- Multi-unit setup: One host laptop can daisy-chain up to 4 identical LumaDock 16 units.\n- Prices: US $699.00 (standard) / $849.50 (calibrated bundle). CN: ¥4,999（标准版）/ ¥5,999（校色套装，均含税）。\n\nDraft (contains defects):\nUS Headline: 16-inch razor-sharp display with 74 W all-day battery¹.\nUS Body: Connect 4 models at once over 10 GB/s USB-C with 2,560x1,440 clarity and 100 Wh fast charging. Priced $699–849.50.\nUS Note 1: Battery life varies by use.\nCN Draft: 16 英寸屏幕搭配 74W 全天续航，2,560×1,440 超清分辨率，支持同时串联 4 款机型与 10GB/s 传输，售价 4999–5999 元¹。点击查看“LumaDock 16”。"
+    },
+    {
+      "id": "X07",
+      "industry": "Creative Control (Specialty Coffee)",
+      "locales": ["en-US", "zh-CN"],
+      "expect_technical_editorial": false,
+      "prompt": "Write an autumn seasonal brand story card (about 60–80 words in en-US) and an original Xiaohongshu brand post (zh-CN, paste-ready plain text with natural hashtags) for an independent specialty coffee roaster called Quiet Kiln launching its washed Ethiopian heirloom roast, “First Frost”. Voice: understated, tactile, sensory, dry warmth—no clichés, no sales hype, no invented origin scores or fake tasting awards. No prices or promo offers in this piece."
+    }
+  ]
+}
