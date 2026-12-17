@@ -1,0 +1,159 @@
+{
+  "C01": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/technical-editorial.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md"
+    ]
+  },
+  "C02": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md",
+      "references/locales/zh-TW.md"
+    ]
+  },
+  "C03": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md",
+      "references/core/localization-and-transcreation.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-TW.md"
+    ]
+  },
+  "C04": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/core/technical-editorial.md",
+      "references/locales/en-GB.md",
+      "assets/brand-profile-template.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/governance-and-review.md",
+      "references/core/technical-editorial.md",
+      "references/locales/en-GB.md"
+    ]
+  },
+  "C05": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/localization-and-transcreation.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ]
+  },
+  "C06": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md",
+      "references/locales/zh-TW.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/strategy-and-messaging.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md",
+      "references/locales/zh-CN.md",
+      "references/locales/zh-TW.md",
+      "assets/brand-profile-template.md"
+    ]
+  },
+  "C07": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/localization-and-transcreation.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/core/localization-and-transcreation.md",
+      "references/locales/en-GB.md",
+      "references/locales/zh-HK.md"
+    ]
+  },
+  "X01_recheck": {
+    "v1.2.0": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md"
+    ],
+    "v1.3.0": [
+      "SKILL.md",
+      "references/core/voice-craft-and-channels.md",
+      "references/core/technical-editorial.md",
+      "references/core/governance-and-review.md",
+      "references/locales/en-US.md"
+    ]
+  }
+}

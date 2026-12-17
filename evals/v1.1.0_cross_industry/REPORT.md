@@ -83,6 +83,9 @@ Raw outputs: [`runs/v1.1.0_draft/`](runs/v1.1.0_draft/) and [`runs/v1.1.0_rc_r2/
 - **No creative degradation or context bloat**: `X07` skipped `technical-editorial.md` completely and won `9.30` vs. `9.20`.
 - **Untouched holdout lift**: Post-freeze holdouts averaged **`9.05` vs. `8.55` (`+0.50`)**, with a decisive `+1.10` win on B2B energy storage (`X09`) and a `9.5` vs. `9.0` D1 clinical-precision lead inside the `8.90` vs. `9.00` near-tie on life sciences (`X08`).
 - **Remaining variance**: Single-sample (`N=1`) frontier runs still show execution-level variance on individual tasks (e.g. `X01` left one flagged claim in revised copy despite leading D4 `9.0` vs. `8.0`; `X03` recovered `+1.20` from Round 1 and led D2/D4 while omitting one HK caveat string).
+- **Post-audit errata on `X01` (documented during v1.3.0 review)**:
+  1. *Prompt physics inconsistency*: `cases.json` (`X01`) listed `18.5 kW continuous duty (S1)` (and `18.5 kW at 1,200 rpm` on the performance curve, inside a `5/10/20 kW` nominal lineup) alongside `540 N·m rated shaft torque at 1,200 rpm`. On a direct shaft, `P = T × ω = 540 × 1,200 / 9,549.3 ≈ 67.9 kW` (not `18.5 kW`, which corresponds to `~147.2 N·m` at `1,200 rpm` unless an unstated ~3.67:1 reduction stage applies). All historical `v1.1.0_*` files and blind-judge scores above are kept unmodified as an immutable record.
+  2. *Skill root causes remediated in v1.3.0*: `v1.1.0_rc_r2` trailed on `X01` (`8.20` vs. `8.90`) because `technical-editorial.md` lacked an explicit coupled-quantity check (`P = Tω`, rate × time, price × discount), embedded `X01`-specific example literals (`4 press heads`, `600 × 400 × 320 mm`) that primed the model to retain unverified draft claims in publishable copy, and needed stronger P0 clean-copy containment in `governance-and-review.md` / `SKILL.md` (alongside correcting the `15 kW` / `95.5 N·m @ 1,500 rpm` industrial pump case in `positive-and-negative-cases.md`).
 
 ---
 

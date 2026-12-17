@@ -22,12 +22,27 @@ Only the base mount weighs 90 g. A table labels it clearly. A retailer crops the
 
 A production note asks for consistent language across a guided tour. The service stores a single draft. The screen says “Save a copy”. Keep the label when pointing to the screen. If the described behaviour conflicts with it, ask product to confirm whether the original is overwritten before claiming a backup. A gloss cannot resolve a data-loss question.
 
-## Continuous rating, case-sensitive units and nominal bore (industrial equipment)
+## Tight-constraint compression without sacrificing the payoff (promotional ad)
 
-A variable-speed industrial pump delivers `15 kW` continuous output (`22 kW` peak for 60 s), `420 N·m` shaft torque at `1,500 rpm`, and fits a `DN 50` flange (`52.5 mm` actual internal bore).
+A UK campaign offers new customers `20% off` their first annual plan. A standalone ad has a strict `40-character` limit with no accompanying caption.
 
-- All-caps spec tile `22 KW · 420 NM · 50MM BORE` corrupts `kW` and turns torque `N·m` into nanometer `nm`, presents a 60-second ceiling as continuous capacity, and misstates the nominal flange class as the measured bore.
-- Restored tile: `15 kW continuous (22 kW peak, 60 s) · 420 N·m @ 1,500 rpm · DN 50 flange (52.5 mm ID)`. Every isolated figure survives back-expansion into an accurate engineering sentence.
+- `Save 20% on your annual plan today` (`34` chars) preserves the hook but falsifies eligibility by promising the discount to existing subscribers and renewals.
+- `Explore annual plans for new customers` (`38` chars) avoids overclaiming by prematurely throwing away the entire `20%` commercial reason to click.
+- `New customers: 20% off first annual plan` (`40` chars) or `New customers: 20% off 1st annual plan` (`38` chars) compresses syntax first so the commercial hook and all three conditions (`new customers`, `first`, `annual plan`) survive together. If the brief also carries a mandatory closing date or locked product name that overflows the standalone cap, do not assume unseen companion copy will supply it—step back from the discount or hold for space/approved short wording.
+
+## Cultural transcreation vs safe translationese (cross-market launch)
+
+A commuter backpack (`680 g` empty weight; outer shell lab-tested to `IPX5` water-jet resistance, with no whole-pack seam/zipper immersion data) launches in the US under `"Built for the 8:15 downpour."` Teams adapt the campaign for UK commuter rail (`en-GB`) and Mainland China metro OOH (`zh-CN`).
+
+- Safe literal calque `“专为 8:15 暴雨打造。”` imports foreign commuter-train shorthand into stiff translationese; `"100% waterproof protection"` inflates `IPX5` into submersion waterproofing; and promising `“包里依然干爽”` ("inside stays bone-dry") leaps from shell-fabric `IPX5` testing to an unverified whole-pack seam/zipper guarantee.
+- Native transcreation keeps the evidentiary boundary intact while re-authoring the lived scene: `en-GB` `"For the drizzle that turns biblical by platform 4."` uses dry British commuter recognition; `zh-CN` OOH headline `“出地铁突遇急雨，步履依然从容。”` paired with `680 克轻量包身 · IPX5 级防喷水外壳` lands at walking speed without conflating `IPX5` with DWR `防泼水`, overclaiming interior dryness without whole-pack test proof, or adding unattributed `实测` claims on an unfootnoted poster.
+
+## Continuous rating, coupled shaft physics and nominal bore (industrial equipment)
+
+A variable-speed industrial pump delivers `15 kW` continuous shaft output and `95.5 N·m` rated shaft torque at `1,500 rpm` (`P = T × ω = 95.5 × 1,500 / 9,549.3 = 15.0 kW`), with `22 kW` peak overload for `60 s`, and fits a `DN 50` flange (`52.5 mm` actual internal bore).
+
+- All-caps spec tile `22 KW · 420 NM · 50MM BORE` corrupts `kW` and turns torque `N·m` into nanometer `nm`, presents a 60-second ceiling as continuous capacity, misstates the nominal `DN 50` flange class as the measured bore, and introduces an unverified `420 N·m` torque figure incompatible with `15 kW` at `1,500 rpm` (~66 kW direct-shaft power).
+- Restored tile: `15 kW continuous, 95.5 N·m @ 1,500 rpm · 22 kW peak (60 s) · DN 50 flange (52.5 mm ID)`. If an unvetted brief itself pairs conflicting power, torque and speed figures without specifying a gear ratio or separate operating point, hold the conflicting pair out of publishable copy and query engineering rather than recalculating specs on your own.
 
 ## Substrate and climate conditions on a retail badge (coatings / chemical)
 

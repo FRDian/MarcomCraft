@@ -4,7 +4,7 @@ Use only fields that matter. Keep product or legal evidence with its owner.
 
 ```yaml
 brand_name: ""
-speaker: ""
+speaker: ""                     # e.g. peer engineer, quiet craftsperson, wry insider
 audience_and_next_action: ""
 placement_and_lifetime: ""
 voice_samples: []
@@ -46,7 +46,7 @@ Supply a JSON object to `--glossary` (or embed it inside `--brand-profile profil
 
 ## Brand Profile & Offer Schema JSON for the linter
 
-Pass `--brand-profile profile.json` to connect brand house style directly to `marcom_lint.py` (`quotation_marks`, `en_gb_verb_suffix`, `dash_style`, `cjk_parentheses`, plus optional `disabled_rules`, `rule_exemptions`, `glossary`, and `offers`). Protected commercial, offer, date, legal-screening, glossary, and proof rules cannot be disabled or exempted.
+Pass `--brand-profile profile.json` to connect brand house style directly to `marcom_lint.py` (`quotation_marks`: `curved`|`corner`|`single`|`double`; `en_gb_verb_suffix`: `-ise`|`-ize`; `dash_style`: `spaced_em`|`closed_em`|`spaced_en`|`double_em`; `cjk_parentheses`: `full-width`|`ascii`; plus optional `disabled_rules`, `rule_exemptions`, `glossary`, and `offers`). Unknown keys are rejected; protected commercial, offer, date, legal-screening, glossary, and proof rules cannot be disabled or exempted.
 
 ```json
 {
@@ -59,7 +59,7 @@ Pass `--brand-profile profile.json` to connect brand house style directly to `ma
 }
 ```
 
-For multi-product or qualified promotions, pass `--offers offers.json` (array or `{"offers": [...]}`; the agent can extract this from the brief) to verify product-to-discount alignment, ceiling qualifiers (`up_to`), eligibility, plan scope, and required conditions deterministically across all 5 locales:
+For a surface check, pass `--offers offers.json` (array or `{"offers": [...]}`; allowed keys: `product`, `discount_type` [`percentage_off`|`amount_off`|`fixed_price`|`zhe`], `discount_value` [number or `[low, high]`], `currency`, `qualifier` [`exact`|`up_to`|`from`|`starting_at`], `eligibility`, `plan`, `conditions`) to flag unexpected local numbers, missing qualifiers and missing terms. These are text cues. Only the editor can determine what they modify.
 
 ```json
 [
@@ -68,10 +68,48 @@ For multi-product or qualified promotions, pass `--offers offers.json` (array or
     "discount_type": "percentage_off",
     "discount_value": 20,
     "qualifier": "up_to",
-    "eligibility": "new customers",
-    "plan": "annual"
+    "eligibility": ["new customers", "new to us"],
+    "plan": ["annual", "yearly"]
   }
 ]
 ```
 
-For a return proof, use proof_lines only for approved single lines expected exactly once. Include the marker in both the qualified line and its matching note. Compare each independent crop separately. For flexible copy, inspect the relationship manually. Supply plain, visible text. The check ignores outer whitespace, URL contents, code and comments, and does not parse a rendered page. Missing items point to the start of the input. The check cannot prove semantic fit, correct order, visual proximity or the absence of unlisted claims.
+For a return proof, use proof_lines only for approved single lines expected exactly once. Include the marker in both the qualified line and its matching note. Compare each independent crop separately. For flexible copy, inspect the relationship manually. Supply plain, visible text: outer whitespace, HTML tags/comments and fenced code blocks are ignored while visible text and visible URLs are checked verbatim. Missing items point to the start of the input. The check cannot prove semantic fit, correct order, visual proximity or the absence of unlisted claims.
+
+## Paired offer facts
+
+For a complex offer, use a standalone `--offers` file with `--source-file` and the current target (`--file` or stdin). This form works in either direction. The agent or editor supplies both readings. For example, the following pair should report a changed purchase threshold.
+
+```json
+{
+  "comparisons": [
+    {
+      "id": "tea",
+      "source": {"evidence": "Buy 3, save 20%.", "minimum_quantity": 3, "discount_percent": 20},
+      "target": {"evidence": "买两件享八折。", "minimum_quantity": 2, "discount_percent": 20}
+    }
+  ]
+}
+```
+
+Use one unique `id` per offer. Each side needs a verbatim, contiguous `evidence` excerpt from plain visible copy and at least one fact. Use the same canonical labels and units for equivalent meanings across languages. Record every material field independently. Omit a field if absent from that side. Use `null` for a fact whose meaning is uncertain, including when both readings are unclear.
+
+| Optional fields | Values |
+| --- | --- |
+| `product`, `benefit`, `eligibility`, `plan` | Nonblank strings. Keep product identity separate from what receives the discount, e.g. `shipping` or `second_item`. |
+| `affirmed`, `minimum_quantity` | Boolean for whether the statement affirms the benefit, positive integer for the minimum number purchased. |
+| `discount_percent`, `qualifier` | Actual saving in 0–100 or increasing [low, high] range. Convert 八折 to 20. Use `exact`, `up_to`, `from` or `starting_at`. |
+| `price`, `amount_off`, `currency` | Non-negative amounts with a shared currency code. Record the selling price separately from the amount saved. |
+| `conditions` | Set of nonblank strings, supplied as an array. Include material limits such as a closing date. |
+| `billing_phases` | Chronological array with one entry per price change. Use the first month as month 1 and the same currency and billing interval labels on both sides. |
+
+For “首月免费，次月起每月 30 元” with confirmed CNY pricing, the value of `billing_phases` is
+
+```json
+[
+  {"start_month": 1, "price": 0, "currency": "CNY", "interval": "month"},
+  {"start_month": 2, "price": 30, "currency": "CNY", "interval": "month"}
+]
+```
+
+Differences, one-sided fields and missing excerpts produce errors. Unknown facts require review. The script checks supplied values and excerpt presence only. It cannot detect an incorrect interpretation shared by both sides or an offer left out of both records.

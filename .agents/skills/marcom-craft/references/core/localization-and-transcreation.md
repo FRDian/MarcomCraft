@@ -1,17 +1,24 @@
-# Transfer the experience without changing the proposition
+# Transcreation, cultural adaptation and localization
 
 Read the paragraph with its image, destination and next action. Mark the words doing two jobs. A phrase may name a feature and make a joke. Keep the name stable and move the joke to the surrounding line. A translated pun that works alone but points at the wrong thing on screen fails.
 
-## Choose the least departure that works
+## Match adaptation freedom to what each element controls
 
-| What would break if the wording changed? | Decision |
+| Element | Adaptation stance |
 | --- | --- |
-| Recognition or lookup | Keep identifiers, placeholders, approved names and literal inputs exact. Add local grammar outside them. |
-| Rights, evidence or eligibility | Carry the same actor, action, exclusions, comparator and strength. Preserve approved local terms intact. Query conflicts instead of translating a new policy. |
-| Ability to use or find it | Localize the task using the relevant build. Rehearse what readers actually do and what changes after each step. |
-| A moment of recognition, suspense or humour | Try the close equivalent first. If it loses the turn, rebuild around a local double meaning, sound, pause or reveal that the product and visual earn. If none works, choose a clear line with the same payoff. |
+| Identifiers, placeholders, locked names & literal UI inputs | **Zero departure.** Keep exact spelling and casing; wrap local grammar cleanly outside them. |
+| Facts, specs, rights, prices & offer eligibility | **Proposition parity.** Carry the exact actor, action, exclusions, comparator, ceiling/floor qualifier and verified local caveats. Query conflicts instead of inventing local terms or converting foreign prices. |
+| Task steps & product navigation | **Build-verified localization.** Anchor directions to the actual target-locale interface, panel or packaging and rehearse what changes after each step. |
+| Explanatory product, B2B & technical body prose | **Idiomatic clarity.** Unpack foreign noun stacks and stiff passives into natural local verbs and clear logical flow, without injecting uninvited metaphors, humour or lifestyle scenes. |
+| Headlines, hooks, idioms, humour, cadence & illustrative scenes | **Native re-creation.** Do not default to a close calque of source syntax just because it is grammatically passable—safe literalism produces translationese (*翻译腔*). Conceive the line as a native copywriter in the target market would: anchor in a local lived moment, cultural cue or spoken rhythm that earns the same product truth and brand posture. |
 
-Apply at span level. Keep a number inside a playful line within its evidence. A natural equivalent needs no extra cleverness. Avoid copying audience notes or briefing labels into the work.
+Apply at span level: a single headline may lock a product name and spec limit verbatim while completely re-imagining the verb, rhythm and cultural entry point around them. Keep numbers inside playful lines within verified evidence, and never copy audience briefing labels into customer prose.
+
+## Ground persuasion in audience insight and local cultural context
+
+- **Recalibrate persuasion etiquette to market and stakes.** Moving from `en-US` to `en-GB` goes beyond `-our`/`-ise` and `£`: breathless US hyperbole often triggers scepticism in British readers. Use dry understatement or wry wit when consumer brand posture invites it, and use calm, direct, unironic specificity for clinical, safety, sensitive financial, industrial B2B or straightforward retail copy. Moving from English into Chinese (`zh-CN`, `zh-HK`, `zh-TW`) requires unpacking abstract noun stacks (*"Precision Hydration for Every Commute"*) into concrete verbs, situational cues and natural Chinese breath rhythm—without inventing unbriefed product mechanics.
+- **Treat `zh-CN`, `zh-HK` and `zh-TW` as distinct communicative worlds, not vocabulary lookup tables.** Match regional texture to category and stakes: `zh-CN` rewards direct action-led clarity and grounded daily detail free of tired internet/corporate buzzwords; `zh-HK` favours crisp economy in commercial/OOH copy, authentic local institutional framing (`陳列室`, `簽賬回贈`, `一換一`), and clean layer separation between formal written prose and spoken Cantonese (while allowing measured elegance for luxury, heritage or sensitive care); `zh-TW` values natural, reader-respectful pacing (while keeping industrial/clinical specs crisp) and domain-accurate local terminology (such as `軟體`／`專案`, and TFDA `查驗登記` rather than `註冊` for medical/regulated product filings—while retaining standard `免費註冊` and `註冊商標`).
+- **Distinguish fixed provenance from adaptable scenes.** Keep real case studies, company headquarters, clinical/regulatory clearances and quoted individuals anchored to their true place and status—never imply local launch, local regulatory approval or local pricing where none exists. For illustrative everyday scenes, seasonal moments or idioms, replace unfamiliar cultural shorthand when a plausible local scene lets the target audience recognise itself immediately.
 
 ## Verify the referent
 
@@ -27,4 +34,4 @@ First read the target alone. Can someone follow the action? Does the line breath
 
 Then reconstruct the offer without looking at the source and compare. Check who qualifies and who nearly qualifies but does not. Check before vs through, estimated vs exact, peak vs typical, enabled vs performed, and percentage change in time vs speed. Confirm denominator, units, price basis and any missing conditions separately for each SKU.
 
-For Chinese discounts, express the paid fraction. 15% off leaves 85% payable (8.5 折 or 85 折). A maximum saving becomes a minimum paid fraction. Preserve whether the discount is fixed or variable. Compare the actual checkout price before rounding. One million equals 100 万 or 100 萬. Do not rescale identifiers or pixel dimensions.
+For Chinese discounts, express the paid fraction with regional convention: `15% off` (`85%` payable) is written `8.5 折` or `八五折` in `zh-CN`, and `85 折` (without a decimal point) in `zh-HK` and `zh-TW`. A maximum saving ("up to 20% off") becomes a minimum paid fraction (`低至 8 折` in `zh-HK`/`zh-CN`; `最低 8 折` or `8 折起` in `zh-TW`)—never `高达`/`高達`/`最高 X 折`. Distinguish unconditional single-item discounts (`5 折` / `半价`) from multi-buy conditions (`第二件半价` = max 25% off two identical items). Compare the actual checkout price before rounding. One million equals `100 万` or `100 萬`. Do not rescale identifiers or pixel dimensions.

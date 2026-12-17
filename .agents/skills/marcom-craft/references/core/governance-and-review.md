@@ -2,9 +2,9 @@
 
 ## Match the pass to the available evidence
 
-**First review.** Read through as the intended audience. Identify what works. Challenge missing steps, implausible premises and the order in which readers see proof, risk and action. If a graphic already shows the mechanism, let the line explain the consequence. Point to the phrase or transition that causes a change of voice.
+**Developmental and creative review.** Read through as a busy, sceptical reader in the target audience. Identify what already earns attention, then diagnose structural and persuasive weaknesses alongside factual ones: a buried payoff, an interchangeable category cliché, a voice that collapses into compliance boilerplate, or an action mismatched to reader intent. If a graphic already shows the mechanism, let the line deliver the human or operational consequence. When rewriting is in scope, elevate the hook, hierarchy and rhythm—do not settle for safe, lifeless prose just because the errors are gone. If a prompt says only `"review"` without clarifying whether copy is open to creative rewriting, deliver surgical factual/mechanical fixes first and offer sharper creative alternatives separately.
 
-**Copyedit.** Fix certain mechanical errors in editable text. Preserve deliberate fragments, repetition with a purpose and parallel structures that clarify choice. Trace ambiguous antecedents, suspect figures and missing copy back to the owner. Leave verbatim speech intact, even when unusual. Query changes to speech, legal wording or rights information before applying them. Without an earlier version, never imply you recovered a missing passage.
+**Copyedit.** On a structurally sound or voice-approved draft, use a light hand. Fix mechanical, terminological and unit errors in editable text while preserving deliberate fragments, purposeful repetition and parallel structures that clarify choice. Trace ambiguous antecedents, suspect figures and missing copy back to the owner. Leave verbatim speech intact, even when unusual. Query changes to speech, legal wording or rights information before applying them. Without an earlier version, never imply you recovered a missing passage.
 
 **Return proof.** Compare the approved version, requested changes and new proof in both directions. Identify omissions, duplicates, regressions and new content. Then read the whole result once for continuity. Give each added surface a first review, including chart legends, sample messages, screen text, captions and badges. Check evidence on the actual variant, including any last-minute substitution. Report only outstanding items if requested.
 
@@ -13,19 +13,19 @@
 ## Test what survives production
 
 - For every material statement, trace the claim to its marker, the applicable note and the evidence. Reverse the walk from each note. Verify meaning even if marker counts and order match. Check for an orphan, a reused number pointing to another condition or an ambiguous attachment. Keep the marker with the exact qualified expression—whole sentence vs single clause—and apply local punctuation to that span. Distinguish raised inline reference markers from normal baseline numbers introducing notes, and check that superscripts cannot be misread as mathematical exponents (`m²` vs `m²¹`). Follow the approved marker sequence (`1, 2, 3` or `*, †, ‡`); any added, deleted or reassigned note requires stakeholder/legal review and a full sequence re-audit across the asset.
-- When a statement travels, include enough scope for that view to stand alone. Keep an approved note intact where required. If the medium cannot accommodate it, hold the variant for approved shorter wording or change the proposition with permission. Do not silently drop a required line or leave an unreachable marker.
+- When a statement travels, include enough scope for that view to stand alone. Compress phrasing first so both the benefit and its material conditions survive in view; keep an approved note or verified market caveat intact where required. Only when verified required terms genuinely cannot fit should you hold the variant for approved shorter wording or change the proposition with permission. Never silently drop a required line, paraphrase away a specific pricing/regulatory caveat, or leave an unreachable marker.
 - Audit separately the inline marks, copyright owner and year, third-party credits and offer restrictions. Compare with actual words AND imagery, current instructions for this medium and partner permissions. A logo can remain after its name leaves the text. Avoid inventing symbols, ownership, attribution lists or clearance.
 
 ## Triage by consequences
 
 | Priority | Action |
 | --- | --- |
-| P0 · changes truth, rights, safety or who can transact | Stop the affected claim or placement. Give the narrowest supported repair and identify what needs approval. |
+| P0 · changes truth, rights, safety, internal math/physics or who can transact | On unapproved drafts or rewrites, remove or narrow unsupported, pending-approval or contradictory claims in the publishable copy itself—never leave a flagged defect inside revised copy awaiting manual edits, and never print internal pending-subsidy or regulatory-pipeline status inside a commercial pitch (state market non-availability only when the entire product cannot yet be bought there). Route the specific verification question to its owner. On return proofs of signed-off work, preserve untouched baseline claims unless invalidated by a requested edit, crop, variant swap, internal contradiction or clear statutory defect. |
 | P1 · hides the point or blocks access | Restore hierarchy, legibility, usable paths or missing context. |
-| P2 · loses voice or clarity | Make the smallest edit that recovers the intended reading. |
+| P2 · loses voice, persuasive hook or clarity | In copyediting or proofing, make the smallest edit that recovers the intended reading; when rewriting weak campaign copy, replace flat clichés or compliance-speak with a sharper verified angle. |
 | P3 · cosmetic inconsistency | Correct only if supported by the local convention or brief. A decimal, broken label or line break that changes meaning moves up. |
 
-For review notes locate the defect, state its reader consequence and give the fix or precise question. Do not output a checklist by default.
+For review notes locate the defect, state its reader consequence and give the fix or precise question—separating release-blocking holds from completed edits, pairing proof defects with exact replacement strings, and matching the target market's orthography. Do not output a checklist by default.
 
 ## Evidence checks
 

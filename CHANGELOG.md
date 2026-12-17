@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.1] - Unreleased
+
+- The editor now checks offer scope, negation, minimum purchases and renewal terms independently for each placement. Optional paired comparisons via `--offers` and `--source-file` check cited excerpts and normalized facts in either language direction.
+- Existing offer lists and English source checks remain available for text screening. Removed inferred free-product claims and automatic multi-buy and stacked-discount arithmetic. Ambiguous text can now produce `REVIEW` in place of a hard error or a silent pass.
+- Check JSON `summary.needs_review` alongside `summary.pass`. Text output shows `[REVIEW]` for outstanding review items without errors. Exit codes are unchanged.
+
+## [1.3.0] - 2026-12-17
+
+- **Senior copywriter + senior editor methodology**: Rebalance `SKILL.md` and core modules so creative conception, angle selection, emotional/sensory recognition, memorability, voice origination without samples, and cultural transcreation match MarcomCraft's editorial and compliance rigor—without expanding beyond marketing communications.
+- **Multi-dimensional value & calibrated heuristics**: Expand `strategy-and-messaging.md` across functional, experiential, emotional, identity and cultural value layers with matching proof currencies; scope the Competitor Swap Test, buyer awareness stages, and minimum-edit restraint to where each genuinely applies.
+- **Condition-first tight-space compression & coupled-data checks**: Teach syntax compression before surrendering promotional hooks while keeping required standalone conditions (brand/category, eligibility, limits, closing dates) strictly prioritized over assuming unseen companion text (`README.md` 40-char UK ad, `voice-craft-and-channels.md`, `positive-and-negative-cases.md`). Scope cross-figure physical and commercial checks (`P = Tω`, `P = VI`, `E = Pt`, `list price × paid fraction = promo price`) to matching models, operating conditions and price bases; forbid unverified 2D footprint or installation-clearance claims; fix the `15 kW` / `95.5 N·m @ 1,500 rpm` industrial pump case and `IPX5` shell-vs-interior backpack example; and document `X01` post-audit errata.
+- **Hardened deterministic linter (`36 / 36` test suites)**: Support idiomatic 50% (`半价`, commercial `对折`, `half price`/`half off`) and object-attributed 100% (`免费`/`free`) discounts through unified range and `up_to` qualifier checks while rejecting `free shipping` / gift add-ons; separate multi-buy conditions (`买一送一`, `第二件半价`) from unconditional `% off` in both directions; distinguish product nouns (`water bottles`, `memory cards`) from conserved resources; preserve trademark casing on hyphenated compounds (`thunderbolt-compatible`) while allowing standard lowercase prefixes (`pro-rata`, `pro-grade`); and fix comma-grouped thousands spans (`$1,299`), HK EDB `户` and `隨着數碼` / `試點樣本` boundaries, quoted Cantonese `REVIEW` handling, English apostrophes, multi-slash specs, `PROOF-LINE-001` inline-code/HTML/BOM handling, and CJK `\w`/`\b` boundaries.
+- **Transparent evaluation archive**: Record Round-1 diagnostics, carried-forward vs. Round-2 re-verified blind comparisons, `D1` factual trade-offs, defect-level limitations, and post-review verification outputs in `evals/v1.3.0_creative_and_editorial/`.
+
 ## [1.2.0] - 2026-12-16
 
 - **Cross-industry knowledge architecture**: Replace narrow opt-in device rules with an automatically routed `references/core/technical-editorial.md` covering physical quantities, SI case/spacing discipline, nominal vs. measured values, peak/lab vs. continuous/typical ratings, life-sciences/clinical distinctions, standalone tile/badge scope, and pricing/rate/discount accuracy—while keeping pure creative briefs free of technical-spec overhead.

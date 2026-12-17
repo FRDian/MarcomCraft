@@ -1,7 +1,7 @@
 ---
 locale: en-GB
 language_name: English (United Kingdom)
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 ---
 
 # UK English
@@ -16,6 +16,6 @@ Begin with the real transaction. Check which organisation is speaking, where the
 
 ## Finish
 
-Keep the voice of the sample. Dry understatement is an option. Use agreement consistently for collective nouns. Use a serial comma where grouping, weight or rhythm benefits. Both single-outer and double-outer quotation styles occur—match the publication's house style and nest the opposite mark. Place sentence punctuation outside a quoted label unless it belongs to the label, and respect verbatim speech. Keep dash style (spaced en dash or em dash) consistent with the publication rather than assuming one brand's preference. Attach footnote markers to the exact qualified span. Use 6 October 2027, 09:30 or 9:30 am, £1,250 and 25%, keeping years, SKUs, model codes and resolutions ungrouped. Verify the local instant and time zone for cross-border deadlines.
+Match the voice of approved samples. When originating or transcreating from US copy, replace breathless superlatives with crisp specificity—using dry understatement or wry wit only when consumer brand posture invites it, and keeping clinical, safety, regulated financial, bereavement and industrial B2B copy calm, direct and unironic. Use agreement consistently for collective nouns. Use a serial comma where grouping, weight or rhythm benefits. Both single-outer and double-outer quotation styles occur—match the publication's house style and nest the opposite mark. Place sentence punctuation outside a quoted label unless it belongs to the label, and respect verbatim speech. Keep dash style (spaced en dash or em dash) consistent with the publication rather than assuming one brand's preference. Attach footnote markers to the exact qualified span. Use 6 October 2027, 09:30 or 9:30 am, £1,250 and 25%, keeping years, SKUs, model codes and resolutions ungrouped. Verify the local instant and time zone for cross-border deadlines.
 
 Flag unsupported comparisons, unclear renewals, hidden charges or mixed sales and service messages. For financial offers verify rate basis, dates, access restrictions and actual provider protections with current local reviewers. Do not infer product protection from a partner's name.

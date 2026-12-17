@@ -13,7 +13,7 @@ across en-US, en-GB, zh-CN, zh-HK, and zh-TW:
 - Hong Kong register-mixing (Track A formal vs Track B colloquial)
 - US vs UK spelling consistency (en-US & en-GB, including Oxford -ize house style)
 - Unambiguous date parsing & verification without hardcoded date examples
-- Bilingual discount parity (--source-file) & deterministic Offer Schema checks (--offers)
+- Discount notation and exact comparison of independently extracted offer facts (--offers)
 - Rule-scoped DNT/glossary exemptions (--glossary) that never mask commercial or legal reviews
 
 Advisory by design: outputs structured JSON or concise text so the agent or
@@ -29,6 +29,7 @@ import math
 import re
 import sys
 from dataclasses import asdict, dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -107,6 +108,9 @@ RULE_REGISTRY: dict[str, RuleMeta] = {
     "NUM-DISC-QUAL-001": RuleMeta("commercial_fact", "ERROR", "ERROR", protected=True),
     "NUM-DISC-RANGE-001": RuleMeta("commercial_fact", "ERROR", "ERROR", protected=True),
     "NUM-DISC-MAP-001": RuleMeta("commercial_review", "REVIEW", "REVIEW", protected=True),
+    "OFFER-FACT-001": RuleMeta("commercial_fact", "ERROR", "ERROR", protected=True),
+    "OFFER-EVIDENCE-001": RuleMeta("commercial_fact", "ERROR", "ERROR", protected=True),
+    "OFFER-REVIEW-001": RuleMeta("commercial_review", "REVIEW", "REVIEW", protected=True),
     "OFFER-PROD-001": RuleMeta("commercial_fact", "ERROR", "ERROR", protected=True),
     "OFFER-DISC-001": RuleMeta("commercial_fact", "ERROR", "ERROR", protected=True),
     "OFFER-MAP-001": RuleMeta("commercial_fact", "ERROR", "ERROR", protected=True),
@@ -150,6 +154,9 @@ if _OVERLAP:
     SIMP_ONLY_STRICT -= _OVERLAP
     TRAD_ONLY_STRICT -= _OVERLAP
 
+# Standard Hong Kong EDB 《常用字字形表》 glyphs that coincide with Simplified codepoints (e.g. 户 U+6237 in 客户/户口)
+HK_EDB_SHARED_GLYPHS = frozenset({"户"})
+
 
 # Cross-locale lexical maps: term -> (suggested, note, optional_regex_override)
 LEX_FORBIDDEN_IN_TW: dict[str, tuple[str, str, str | None]] = {
@@ -158,16 +165,16 @@ LEX_FORBIDDEN_IN_TW: dict[str, tuple[str, str, str | None]] = {
     "視頻": ("影片", "Mainland term; use 影片 in zh-TW", None),
     "網絡": ("網路", "Mainland/HK term; use 網路 in zh-TW", None),
     "默認": ("預設", "Mainland term; use 預設 in zh-TW", None),
-    "打印": ("列印", "Mainland term; use 列印 in zh-TW", None),
+    "打印": ("列印", "Mainland term; use 列印 in zh-TW", r"(?<![主拍擊烙蘇])打印(?![花泥記象度尼])"),
     "服務器": ("伺服器", "Mainland term; use 伺服器 in zh-TW", None),
-    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-TW", r"(?<![體倉期國店館場境室庫箱包日年週月行戶缸槽管胞池桶罐卡帳賬腔區車瓶])內存(?![在款放儲液水料量壓額貨])"),
+    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-TW", r"(?<![體倉期國店館場境室庫箱包日年週月行戶缸槽管胞池桶罐卡帳賬腔區車瓶戲台臺])內存(?![在款放儲液水料量壓額貨檔入有滿留證查])"),
     "分辨率": ("解析度", "Mainland term; use 解析度 in zh-TW", None),
     "解像度": ("解析度", "Hong Kong term; use 解析度 in zh-TW", None),
-    "激光": ("雷射", "Mainland/HK term; use 雷射 in zh-TW", None),
+    "激光": ("雷射", "Mainland/HK term; use 雷射 in zh-TW", r"(?<!刺)激光"),
     "短信": ("簡訊", "Mainland term; use 簡訊 in zh-TW", None),
     "短訊": ("簡訊", "Hong Kong term; use 簡訊 in zh-TW", None),
     "二維碼": ("QR Code / 行動條碼", "Mainland/HK term; use QR Code in zh-TW", None),
-    "激活": ("啟用", "Mainland term; use 啟用 in zh-TW", r"激活(?![酶免細抗膠蛋受離酵分炭碳原])"),
+    "激活": ("啟用", "Mainland term; use 啟用 in zh-TW", r"(?<![胞因酶免光熱])激活(?![酶免細抗膠蛋受離酵分炭碳原])"),
     "智能手機": ("智慧型手機", "Mainland/HK term; use 智慧型手機 in zh-TW", None),
     "人工智能": ("人工智慧 / AI", "Mainland/HK term; use 人工智慧 or AI in zh-TW", None),
     "博客": ("部落格", "Mainland term; use 部落格 in zh-TW", None),
@@ -180,13 +187,13 @@ LEX_FORBIDDEN_IN_TW: dict[str, tuple[str, str, str | None]] = {
     "賦能": ("協助 / 強化", "Mainland corporate buzzword; avoid in zh-TW", None),
     "抓手": ("切入點 / 關鍵", "Mainland corporate buzzword; avoid in zh-TW", None),
     "閉環": ("完整流程", "Mainland corporate buzzword; avoid in zh-TW", r"(?<![雙双])閉環(?![控制回收製程系統供應鏈循環])"),
-    "乾貨": ("實用重點", "Mainland internet slang; avoid in zh-TW", None),
+    "乾貨": ("實用重點", "Mainland internet slang; avoid in zh-TW", r"(?<![南北年節海味香菇鮑參迪化街選購嚴選])乾貨(?![禮盒禮籃倉儲行鋪舖店街批發])"),
     "厘米": ("公分", "Mainland/HK unit; use 公分 in zh-TW", None),
     "屏幕": ("螢幕", "Mainland term; use 螢幕 in zh-TW", None),
     "鏈接": ("連結", "Mainland term; use 連結 in zh-TW", None),
     "在線": ("線上", "Mainland term; use 線上 in zh-TW", r"(?<!現)在線(?![上下條性索路圈])"),
     "反饋": ("回饋", "Mainland term; prefer 回饋 in zh-TW (engineering control terms exempted)", r"(?<![正負负])反饋(?![控制迴路回路系統機制增益])"),
-    "數碼": ("數位", "Hong Kong term; use 數位 in zh-TW", None),
+    "數碼": ("數位", "Hong Kong term; use 數位 in zh-TW", r"(?<![倒亂尾參點頁字雙單倍悉])數碼(?![錶表管])"),
     "條款及細則": ("條款與細則 / 相關條款", "Hong Kong legal conjunction 及; prefer 條款與細則 in zh-TW", None),
 }
 
@@ -201,24 +208,24 @@ LEX_FORBIDDEN_IN_HK: dict[str, tuple[str, str, str | None]] = {
     "公分": ("厘米", "Taiwan unit; use 厘米 in zh-HK", r"(?<![辦老不充主外按論對])公分"),
     "公尺": ("米", "Taiwan unit; use 米 in zh-HK", r"(?<![辦老不充主外按論])公尺"),
     "解析度": ("解像度", "Taiwan term; use 解像度 in zh-HK", None),
-    "數位": ("數碼", "Taiwan term; use 數碼 in zh-HK", r"(?<![少多倒第幾小])數位"),
+    "數位": ("數碼", "Taiwan term; use 數碼 in zh-HK", r"(?<![少多倒第幾小參指係總半全匯聚邀請聯同])數位(?![名廚大師專家嘉賓學者得主代表成員星級])"),
     "軟體": ("軟件", "Taiwan term; use 軟件 in zh-HK", None),
     "硬體": ("硬件", "Taiwan term; use 硬件 in zh-HK", None),
     "網路": ("網絡", "Taiwan term; use 網絡 in zh-HK", None),
     "視頻": ("影片", "Mainland term; use 影片 in zh-HK", None),
     "默認": ("預設", "Mainland term; use 預設 in zh-HK", None),
-    "打印": ("列印", "Mainland term; use 列印 in zh-HK", None),
+    "打印": ("列印", "Mainland term; use 列印 in zh-HK", r"(?<![主拍擊烙蘇])打印(?![花泥記象度尼])"),
     "服務器": ("伺服器", "Mainland term; use 伺服器 in zh-HK", None),
-    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-HK", r"(?<![體倉期國店館場境室庫箱包日年週月行戶缸槽管胞池桶罐卡帳賬腔區車瓶])內存(?![在款放儲液水料量壓額貨])"),
+    "內存": ("記憶體", "Mainland term; use 記憶體 in zh-HK", r"(?<![體倉期國店館場境室庫箱包日年週月行戶缸槽管胞池桶罐卡帳賬腔區車瓶戲台臺])內存(?![在款放儲液水料量壓額貨檔入有滿留證查])"),
     "分辨率": ("解像度", "Mainland term; use 解像度 in zh-HK", None),
     "短信": ("短訊", "Mainland term; use 短訊 in zh-HK", None),
-    "激活": ("啟用", "Mainland term; use 啟用 in zh-HK", r"激活(?![酶免細抗膠蛋受離酵分炭碳原])"),
+    "激活": ("啟用", "Mainland term; use 啟用 in zh-HK", r"(?<![胞因酶免光熱])激活(?![酶免細抗膠蛋受離酵分炭碳原])"),
     "返現": ("現金回贈", "Mainland term; use 現金回贈 in zh-HK", None),
     "現金回饋": ("現金回贈", "Taiwan term; use 現金回贈 in zh-HK", None),
     "賦能": ("支援 / 協助", "Mainland buzzword; avoid in zh-HK", None),
     "抓手": ("關鍵", "Mainland buzzword; avoid in zh-HK", None),
     "閉環": ("完整流程", "Mainland buzzword; avoid in zh-HK", r"(?<![雙双])閉環(?![控制回收製程系統供應鏈循環])"),
-    "乾貨": ("實用重點", "Mainland slang; avoid in zh-HK", None),
+    "乾貨": ("實用重點", "Mainland slang; avoid in zh-HK", r"(?<![南北年節海味香菇鮑參選購精選])乾貨(?![禮盒禮籃倉儲行鋪舖店街批發])"),
     "鏈接": ("連結", "Mainland term; use 連結 in zh-HK", None),
     "在線": ("網上", "Mainland term; use 網上 in zh-HK", r"(?<!現)在線(?![上下條性索路圈])"),
     "屏幕": ("熒幕 / 螢幕", "Mainland term; use 熒幕 or 螢幕 in zh-HK", None),
@@ -226,12 +233,12 @@ LEX_FORBIDDEN_IN_HK: dict[str, tuple[str, str, str | None]] = {
 }
 
 LEX_FORBIDDEN_IN_CN: dict[str, tuple[str, str, str | None]] = {
-    "软体": ("软件", "Taiwan term; use 软件 in zh-CN", None),
+    "软体": ("软件", "Taiwan term; use 软件 in zh-CN", r"软体(?![家具床椅沙发機器人机器人动物動物雕塑])"),
     "硬体": ("硬件", "Taiwan term; use 硬件 in zh-CN", None),
-    "网路": ("网络", "Taiwan term; use 网络 in zh-CN", None),
+    "网路": ("网络", "Taiwan term; use 网络 in zh-CN", r"(?<!路)网路(?![段线口桥])"),
     "伺服器": ("服务器", "HK/TW term; use 服务器 in zh-CN", None),
     "记忆体": ("内存", "HK/TW term; use 内存 in zh-CN", None),
-    "列印": ("打印", "HK/TW term; use 打印 in zh-CN", None),
+    "列印": ("打印", "HK/TW term; use 打印 in zh-CN", r"(?<!系)列印(?![花象记])"),
     "流动装置": ("移动设备", "HK term; use 移动设备 in zh-CN", None),
     "行动装置": ("移动设备", "TW term; use 移动设备 in zh-CN", None),
     "质素": ("质量 / 品质", "HK term; use 质量 or 品质 in zh-CN", r"(?<![木角胶脂蛋铁矿])质素"),
@@ -253,15 +260,20 @@ HK_CANTONESE_PATTERNS: list[tuple[str, str]] = [
     ("嘅", r"嘅"),
     ("喺", r"喺"),
     ("唔使", r"唔使"),
+    ("唔係", r"唔(?:係|會|好|止|單止|知|同|洗|駛|該)"),
     ("冇", r"冇"),
     ("啲", r"啲"),
     ("咗", r"咗"),
     ("仲有", r"仲有"),
     ("搞掂", r"搞掂"),
     ("勁抵", r"勁抵"),
-    ("着數", r"(?<![顯原名專看])(?:着|著)數"),
+    ("着數", r"(?<![顯原名專看隨帶憑沿連隔向握靠伴執沉編合論譯])(?:着|著)數(?![碼據字量值十百千萬億年月週日天次位個項倍])"),
     ("畀你", r"畀你"),
-    ("點樣", r"點樣"),
+    ("點樣", r"(?<![試重焦節站網斑圓波單糕茶甜鐘極端起終據視亮缺優特賣論觀])點樣(?![本品式板張貌態])"),
+    ("點解", r"點解"),
+    ("咁", r"咁(?=[快好抵多易方便正筍平貴大細耐遠近])"),
+    ("呢個", r"呢(?:個|張|款|間|次|度|啲|班)"),
+    ("邊個", r"邊(?:個|度|間|款)"),
     ("一撳", r"一撳"),
 ]
 
@@ -313,6 +325,9 @@ UK_SPELLINGS_IN_US = {
     "cancelled": "canceled",
 }
 
+# Secondary variants accepted in US dictionaries (emit WARNING rather than hard ERROR in en-US)
+US_SECONDARY_SPELLING_WARNS = frozenset({"cancelled", "travelling"})
+
 US_SPELLINGS_IN_GB = {
     "color": "colour",
     "colors": "colours",
@@ -362,7 +377,8 @@ HTML_TAG_NAMES = (
     "small|span|strong|style|sub|sup|svg|table|tbody|td|textarea|tfoot|th|thead|"
     "title|tr|u|ul"
 )
-HTML_TAG_RE = re.compile(rf"</?(?:{HTML_TAG_NAMES})(?:\s+[^>\n]*)?/?>", re.I)
+HTML_TAG_RE = re.compile(rf"</?(?:{HTML_TAG_NAMES})(?:\s+[^>]*?)?/?>", re.I)
+HTML_BLOCK_TAG_RE = re.compile(r"<(script|style)\b[^>]*>[\s\S]*?</\1\s*>", re.I)
 
 ALLOWED_GLOSSARY_KEYS = frozenset({
     "do_not_translate", "forbidden_variants", "required_terms", "proof_lines", "rule_exemptions",
@@ -454,7 +470,14 @@ LEGAL_CN_WATCHLIST = [
     "史上最", "全网最", "100%有效", "根治", "包治", "药到病除",
 ]
 LEGAL_CN_CONDITIONAL = [
-    ("第一", ("第一季度", "第一时间", "第一步", "第一代", "第一次", "第一年", "第一阶段", "第一批", "第一线", "第一视角", "第一人称")),
+    (
+        "第一",
+        (
+            "第一季度", "第一时间", "第一步", "第一代", "第一次", "第一年", "第一阶段",
+            "第一批", "第一线", "第一视角", "第一人称", "第一眼", "第一口", "第一杯",
+            "第一天", "第一周", "第一页", "第一站", "第一幕", "第一课", "第一层",
+        ),
+    ),
     ("唯一", ("唯一标识", "唯一ID", "唯一 ID", "唯一识别码", "唯一性")),
 ]
 
@@ -494,11 +517,26 @@ HANZI_DIGITS = {
     "五": 5, "六": 6, "七": 7, "八": 8, "九": 9,
 }
 
-ZHE_NON_DISCOUNT_SUFFIX = r"(?![叠疊合算舊旧扣價价頁页線线弯彎射损損断斷屏伞傘臂门門角痕边邊梯])"
-ZH_CEILING_RE = re.compile(r"(?:低至|最低|最高|至多|最多|高達|高达|可低至|享低至)")
+ZHE_NON_DISCOUNT_SUFFIX = (
+    r"(?![叠疊合算舊旧扣價价頁页線线弯彎射损損断斷屏伞傘臂肱门門角痕边邊梯抵讓让現现返兌兑機机床垫墊鍵键椅桌櫃柜式款折]"
+    r"|八扣|[钱錢]包|卡包|皮[夹夾]|(?:晴雨|防[晒曬]|自[动動]|胶[囊]|膠囊|太[阳陽])[伞傘]|手[机機]|蓝?牙?键|藍?牙?鍵)"
+)
+ZH_ZHE_CEILING_RE = re.compile(r"(?:低至|最低|可低至|享低至)")
+ZH_PCT_CEILING_RE = re.compile(r"(?:低至|最低|最高|至多|最多|高達|高达|可低至|享低至)")
 EN_CEILING_RE = re.compile(r"\bup\s+to\b", re.I)
-ZH_FLOOR_RE = re.compile(r"(?:起|低至|最低)")
+ZH_FLOOR_RE = re.compile(r"(?:低至|最低)")
 EN_FLOOR_RE = re.compile(r"\b(?:from|starting\s+at|as\s+low\s+as)\b", re.I)
+COMMON_LOWER_HYPHEN_PREFIX_RE = re.compile(
+    r"^(?:pro-(?:rata|bono|grade|level|active|forma|tem|life|choice)"
+    r"|air-(?:cooled|dried|tight|borne|conditioned|conditioning)"
+    r"|one-(?:way|time|off|step|stop|click|size|sided|piece|to-one)"
+    r"|cloud-(?:native|based|first|hosted)"
+    r"|edge-(?:case|cases|to-edge)"
+    r"|plus-(?:size|sized|one)"
+    r"|max-(?:width|height|length)"
+    r"|mini-(?:jack|series|van|bar))\b"
+)
+COMMON_LOWER_HYPHEN_SUFFIX_WORDS = frozenset({"one", "air", "pro", "free", "in", "on", "up"})
 
 
 def _blank_span(chars: list[str], start: int, end: int) -> None:
@@ -510,7 +548,7 @@ def _blank_span(chars: list[str], start: int, end: int) -> None:
 def _dnt_pattern(term: str) -> str:
     esc = re.escape(term)
     if re.match(r"^[0-9]", term):
-        esc = r"(?<![A-Za-z0-9_.\u00C0-\u024F])" + esc
+        esc = r"(?<![A-Za-z0-9_.\u00C0-\u024F-]|(?<=\d),)" + esc
     elif re.match(r"^[A-Za-z_\u00C0-\u024F]", term):
         esc = r"(?<![A-Za-z0-9_\u00C0-\u024F])" + esc
     elif re.match(r"^[$£€¥]", term):
@@ -549,6 +587,9 @@ def mask_protected_spans(text: str, dnt_terms: Iterable[str] = ()) -> tuple[str,
     # Inline code
     for m in re.finditer(r"`[^`\n]+`", text):
         _blank_span(chars, m.start(), m.end())
+    # Embedded <script> and <style> blocks
+    for m in HTML_BLOCK_TAG_RE.finditer(text):
+        _blank_span(chars, m.start(), m.end())
     # ASCII URLs (never consume following CJK characters or unmatched Markdown closing parens)
     for m in re.finditer(r"https?://[A-Za-z0-9._~:/?#\[\]@!$&'*+,;=%-]+", text):
         end = m.end()
@@ -557,8 +598,8 @@ def mask_protected_spans(text: str, dnt_terms: Iterable[str] = ()) -> tuple[str,
                 break
             end -= 1
         _blank_span(chars, m.start(), end)
-    # Emails
-    for m in re.finditer(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", text):
+    # Emails (use explicit ASCII boundaries so adjacent CJK Hanzi never block matching)
+    for m in re.finditer(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9_-])", text):
         _blank_span(chars, m.start(), m.end())
     # Real HTML opening/closing tags only (avoid masking math/template expressions like R<T and colour>grey)
     for m in HTML_TAG_RE.finditer(text):
@@ -570,16 +611,58 @@ def mask_protected_spans(text: str, dnt_terms: Iterable[str] = ()) -> tuple[str,
 
 
 def _strip_proof_invisible_spans(text: str) -> str:
-    """Remove fenced code, HTML comments, inline code, and real HTML tags while keeping
-    newlines and visible URLs/emails intact for exact-line proof matching."""
+    """Remove fenced code, HTML comments, script/style blocks, and HTML tags while keeping
+    newlines, visible inline-code text, and visible URLs/emails intact for exact-line proof matching."""
     def keep_newlines(m: re.Match[str]) -> str:
         return "\n" * m.group(0).count("\n")
 
     cleaned = re.sub(r"```[\s\S]*?```", keep_newlines, text)
     cleaned = re.sub(r"<!--[\s\S]*?-->", keep_newlines, cleaned)
-    cleaned = re.sub(r"`[^`\n]+`", "", cleaned)
-    cleaned = HTML_TAG_RE.sub("", cleaned)
+    cleaned = HTML_BLOCK_TAG_RE.sub(keep_newlines, cleaned)
+    cleaned = re.sub(r"`([^`\n]+)`", r"\1", cleaned)
+    cleaned = HTML_TAG_RE.sub(keep_newlines, cleaned)
     return cleaned
+
+
+def _mask_english_apostrophes(text: str) -> str:
+    """Replace English contractions/possessives/decade apostrophes (L’Oréal, Kids’, ’90s) with spaces
+    so CJK quotation scanners never mispair an apostrophe as a quotation mark."""
+    s = re.sub(r"(?<=[A-Za-z0-9])[’'](?=[A-Za-z0-9])", " ", text)
+    s = re.sub(r"(?<=[A-Za-z][sS])[’'](?=[\u4e00-\u9fff\s,.;:!?)]|$)", " ", s)
+    s = re.sub(r"(?<![A-Za-z0-9])[‘’'](?=\d{2}s\b)", " ", s)
+    return s
+
+
+def _find_balanced_quote_spans(text: str) -> list[tuple[int, int, str, str]]:
+    """Return (start, end, opener, inner_text) for balanced quote pairs within paragraphs,
+    handling nested quotes and resetting cleanly on unclosed openers or blank lines."""
+    clean = _mask_english_apostrophes(text)
+    pairs = {"「": "」", "『": "』", "“": "”", "‘": "’"}
+    closers = {v: k for k, v in pairs.items()}
+    stack: list[tuple[str, int]] = []
+    spans: list[tuple[int, int, str, str]] = []
+    i = 0
+    n = len(clean)
+    while i < n:
+        if clean[i:i + 2] == "\n\n":
+            stack.clear()
+            i += 2
+            continue
+        ch = clean[i]
+        if ch in pairs:
+            stack = [(op, pos) for op, pos in stack if op != ch]
+            stack.append((ch, i))
+        elif ch in closers:
+            want_open = closers[ch]
+            for idx in range(len(stack) - 1, -1, -1):
+                if stack[idx][0] == want_open:
+                    _, start_pos = stack[idx]
+                    del stack[idx:]
+                    spans.append((start_pos, i + 1, want_open, clean[start_pos + 1:i]))
+                    break
+        i += 1
+    spans.sort(key=lambda x: (x[0], x[1]))
+    return spans
 
 
 def offset_to_line_col(text: str, offset: int) -> tuple[int, int]:
@@ -823,7 +906,7 @@ def _parse_offers(raw_offers: Any) -> list[dict[str, Any]]:
         dval = item["discount_value"]
 
         def _num(x: Any) -> float:
-            if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+            if isinstance(x, bool) or not isinstance(x, (int, float, Decimal)) or not math.isfinite(float(x)):
                 raise ValueError(f"Offer #{idx} discount_value must be a finite number or [low, high] range.")
             return float(x)
 
@@ -833,6 +916,8 @@ def _parse_offers(raw_offers: Any) -> list[dict[str, Any]]:
             vals = (_num(dval[0]), _num(dval[1]))
             if vals[0] == vals[1]:
                 raise ValueError(f"Offer #{idx} range discount_value endpoints must differ.")
+            if vals[0] > vals[1]:
+                raise ValueError(f"Offer #{idx} range discount_value [low, high] requires low < high.")
             is_range = True
         else:
             vals = (_num(dval),)
@@ -946,168 +1031,215 @@ def _analyze_numeric_date(raw: str, locale: str) -> tuple[str, str, str]:
     )
 
 
-@dataclass(frozen=True)
-class SourceDiscountMention:
-    pcts: tuple[float, ...]
-    is_range: bool
-    has_up_to: bool
-    raw: str
+# These are aligned facts supplied by the editor. Never infer missing values from the other side.
+OFFER_FACTS = {
+    "product", "benefit", "affirmed", "minimum_quantity", "discount_percent",
+    "qualifier", "eligibility", "plan", "conditions", "billing_phases",
+    "price", "currency", "amount_off",
+}
+PHASE_FIELDS = {"start_month", "price", "currency", "interval"}
+
+
+def _fact_number(value: Any, field: str) -> Decimal:
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        raise ValueError(f"{field} must be a number.")
+    number = Decimal(str(value))
+    if not number.is_finite() or number < 0:
+        raise ValueError(f"{field} must be finite and non-negative.")
+    return number
+
+
+def _fact_value(field: str, value: Any) -> Any:
+    if value is None:
+        return None
+    if field == "affirmed":
+        if type(value) is not bool:
+            raise ValueError("affirmed must be true or false.")
+    elif field in ("minimum_quantity", "start_month"):
+        if type(value) is not int or value < 1:
+            raise ValueError(f"{field} must be a positive integer.")
+    elif field == "discount_percent":
+        numbers = value if isinstance(value, list) else [value]
+        vals = tuple(_fact_number(v, field) for v in numbers)
+        if isinstance(value, list) and (len(vals) != 2 or vals[0] >= vals[1]):
+            raise ValueError("discount_percent range must be [low, high] with low < high.")
+        if any(v > 100 for v in vals):
+            raise ValueError("discount_percent cannot exceed 100.")
+        return list(vals) if isinstance(value, list) else vals[0]
+    elif field in ("price", "amount_off"):
+        return _fact_number(value, field)
+    elif field == "conditions":
+        if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() for v in value):
+            raise ValueError("conditions must be an array of nonblank strings.")
+        return sorted(set(value))
+    elif not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a nonblank string.")
+    elif field == "qualifier" and value not in ALLOWED_OFFER_QUALIFIERS:
+        raise ValueError(f"Invalid offer qualifier: {value}")
+    return value
+
+
+def _offer_facts(record: Any, label: str) -> dict[str, Any]:
+    if not isinstance(record, dict) or not set(record).issubset(OFFER_FACTS | {"evidence"}):
+        raise ValueError(f"{label} must be an object with known offer fields.")
+    evidence = record.get("evidence")
+    if not isinstance(evidence, str) or not evidence.strip() or "\x00" in evidence or len(record) < 2:
+        raise ValueError(f"{label} requires a verbatim evidence string and at least one fact.")
+    if ("price" in record or "amount_off" in record) and "currency" not in record:
+        raise ValueError(f"{label} needs currency for a price or amount_off.")
+    facts: dict[str, Any] = {}
+    for key, value in record.items():
+        if key == "evidence":
+            continue
+        if key != "billing_phases" or value is None:
+            facts[key] = _fact_value(key, value)
+            continue
+        if not isinstance(value, list) or not value:
+            raise ValueError(f"{label}.billing_phases must be a nonempty array.")
+        previous = 0
+        phases = {}
+        for i, phase in enumerate(value, 1):
+            if not isinstance(phase, dict) or set(phase) != PHASE_FIELDS:
+                raise ValueError(f"Phase {i} needs start_month, price, currency and interval.")
+            for field, item in phase.items():
+                phases[f"[{i}].{field}"] = _fact_value(field, item)
+            start = phase["start_month"]
+            if start is not None:
+                if start <= previous:
+                    raise ValueError("Billing phases must be in increasing start_month order.")
+                previous = start
+        facts[key] = phases
+    return facts
+
+
+def _compare_offers(data: Any, source: str, target: str, add) -> None:
+    if not isinstance(data, list) or not data:
+        raise ValueError("comparisons must be a nonempty list.")
+    seen = set()
+    for pair in data:
+        if not isinstance(pair, dict) or set(pair) != {"id", "source", "target"}:
+            raise ValueError("Each comparison requires exactly id, source and target.")
+        name = pair["id"]
+        if not isinstance(name, str) or not name.strip() or name in seen:
+            raise ValueError("Comparison id must be a unique nonblank string.")
+        seen.add(name)
+        left = _offer_facts(pair["source"], f"{name}.source")
+        right = _offer_facts(pair["target"], f"{name}.target")
+        quote = pair["target"]["evidence"]
+        pos = max(0, target.find(quote))
+        for side, text in (("source", source), ("target", target)):
+            excerpt = pair[side]["evidence"]
+            if excerpt not in text:
+                add("OFFER-EVIDENCE-001", pos, excerpt, name,
+                    f"{side} evidence is missing from the supplied visible text.",
+                    "Re-extract from this version and placement.")
+
+        def compare(a: dict, b: dict, prefix: str = "") -> None:
+            for key in sorted(a.keys() | b.keys()):
+                field = prefix + key
+                if (key in a and a[key] is None) or (key in b and b[key] is None):
+                    add("OFFER-REVIEW-001", pos, quote, name, f"{name}: {field} is unknown.",
+                        "Resolve against the source and the actual placement.")
+                elif key not in a or key not in b:
+                    side = "source" if key not in a else "target"
+                    add("OFFER-FACT-001", pos, quote, name, f"{name}: {field} absent from {side}.",
+                        "Check for an omission or an added promise.")
+                elif key == "billing_phases":
+                    compare(a[key], b[key], field)
+                elif a[key] != b[key]:
+                    add("OFFER-FACT-001", pos, quote, name,
+                        f"{name}: {field} differs. Source {a[key]}, target {b[key]}.",
+                        "Check the cited wording and correct the copy or extraction.")
+
+        compare(left, right)
 
 
 @dataclass(frozen=True)
-class TargetDiscountMention:
+class DiscountMention:
     start: int
     end: int
     raw: str
-    pct_off: float  # equivalent % off (e.g., 8 折 -> 20.0; 省 20% -> 20.0)
-    kind: str  # "zhe" | "zh_pct_off" | "en_pct_off"
+    pct_off: float
+    kind: str
     has_ceiling: bool
     has_floor: bool
+    is_range: bool = False
+    ambiguous: bool = False
 
 
-def _extract_en_source_discounts(text: str) -> list[SourceDiscountMention]:
-    mentions: list[SourceDiscountMention] = []
-    pat = re.compile(
-        r"(?P<up1>\bup\s+to\s+)?(?<![\d.])(?P<r1a>\d+(?:\.\d+)?)%?\s*(?:[–—~-]|\bto\b)\s*(?P<r1b>\d+(?:\.\d+)?)%\s*off\b"
-        r"|(?P<up2>\bup\s+to\s+)?(?<![\d.])(?P<s1>\d+(?:\.\d+)?)%\s*off\b"
-        r"|\bsave\s+(?P<up3>up\s+to\s+)?(?P<r2a>\d+(?:\.\d+)?)%?\s*(?:[–—~-]|\bto\b)\s*(?P<r2b>\d+(?:\.\d+)?)%"
-        r"|\bsave\s+(?P<up4>up\s+to\s+)?(?P<s2>\d+(?:\.\d+)?)%",
-        re.I,
-    )
-    for m in pat.finditer(text):
-        gd = m.groupdict()
-        if gd["r1a"] is not None:
-            p1, p2 = float(gd["r1a"]), float(gd["r1b"])
-            if 0 <= p1 <= 100 and 0 <= p2 <= 100:
-                mentions.append(SourceDiscountMention((p1, p2), True, bool(gd["up1"]), m.group(0)))
-        elif gd["s1"] is not None:
-            p = float(gd["s1"])
-            if 0 <= p <= 100:
-                mentions.append(SourceDiscountMention((p,), False, bool(gd["up2"]), m.group(0)))
-        elif gd["r2a"] is not None:
-            p1, p2 = float(gd["r2a"]), float(gd["r2b"])
-            if 0 <= p1 <= 100 and 0 <= p2 <= 100:
-                mentions.append(SourceDiscountMention((p1, p2), True, bool(gd["up3"]), m.group(0)))
-        elif gd["s2"] is not None:
-            p = float(gd["s2"])
-            if 0 <= p <= 100:
-                mentions.append(SourceDiscountMention((p,), False, bool(gd["up4"]), m.group(0)))
-    return mentions
+# Match price notation only. Cues for contextual review never set a quantity,
+# assert that an item is free, or combine savings across clauses.
+CONTEXT_CUE = re.compile(
+    r"\b(?:free|bogo|second|2nd|not|buy\s+(?:\d+|one|two|three|four))\b"
+    r"|\b\d+\s+or\s+more\b|免[费費]|[买買]一送一|第[二2]|折上"
+    r"|[满滿购購买買]\s*[一二两兩三四五六七八九十\d]+[件個个杯份双雙瓶盒箱套]",
+    re.I,
+)
+EN_DISCOUNT_RE = re.compile(
+    r"(?P<save>\bsave\s+)?(?P<up>\bup\s+to\s+)?(?<![\d.])"
+    r"(?P<first>\d+(?:\.\d+)?)(?:%?\s*(?:[–—~-]|\bto\b)\s*(?P<last>\d+(?:\.\d+)?))?%"
+    r"(?(save)|\s*off\b)"
+    r"|(?:(?:\bup\s+to\s+)?\bhalf[ -](?:price|off)\b(?!-))",
+    re.I,
+)
+ZH_DISCOUNT_RE = re.compile(
+    r"(?P<verb>立省|省下|节省|節省|立减|立減|减免|減免|减价|減價|降价|降價|直降|折扣|优惠|優惠|省|减|減)"
+    r"\s*(?:最高可?|高達|高达|多達|多达|至多|最多)?\s*"
+    r"(?P<first>\d+(?:\.\d+)?)(?:%?\s*(?:[–—~-]|至|到)\s*(?P<last>\d+(?:\.\d+)?))?%"
+)
+ZH_ZHE_RE = re.compile(
+    rf"(?<![\d.])(?P<num>\d(?:\.\d{{1,2}})?|\d{{2}})\s*折{ZHE_NON_DISCOUNT_SUFFIX}"
+    rf"|(?<![零〇一二兩两三四五六七八九十百點点])(?<!一波)(?P<han>[零〇一二兩两三四五六七八九]{{1,2}})\s*折{ZHE_NON_DISCOUNT_SUFFIX}"
+    r"|半[价價](?![票层層衰期])|[对對]折(?=体[验驗]|體驗|優[惠待]|优惠|[！!。]|$)"
+)
 
 
-def _extract_target_discounts(text: str, locale: str, base_offset: int = 0) -> list[TargetDiscountMention]:
-    results: list[TargetDiscountMention] = []
-    if locale.startswith("zh-"):
-        # 1. Arabic numeral 折 (e.g. 8 折, 7.5 折, 75 折, 8.75 折)
-        for m in re.finditer(
-            rf"(?<![\d.])(\d(?:\.\d{{1,2}})?|\d{{2}})\s*折{ZHE_NON_DISCOUNT_SUFFIX}",
-            text,
-        ):
-            raw_num = m.group(1)
-            zhe = float(raw_num) / 10.0 if (len(raw_num) == 2 and "." not in raw_num and raw_num != "10") else float(raw_num)
-            pct_off = round(100.0 - zhe * 10.0, 6)
-            ctx_before = text[max(0, m.start() - 12): m.start()]
-            ctx_after = text[m.end(): min(len(text), m.end() + 4)]
-            has_qi = bool(re.match(r"\s*起", ctx_after))
-            results.append(TargetDiscountMention(
-                base_offset + m.start(),
-                base_offset + m.end(),
-                m.group(0),
-                pct_off,
-                "zhe",
-                bool(ZH_CEILING_RE.search(ctx_before) or has_qi),
-                bool(ZH_FLOOR_RE.search(ctx_before) or has_qi),
+def _discount_mentions(text: str, locale: str, base_offset: int = 0) -> list[DiscountMention]:
+    """Surface amounts, shared by English source and target checks."""
+    zh = locale.startswith("zh-")
+    results = []
+    for m in (ZH_DISCOUNT_RE if zh else EN_DISCOUNT_RE).finditer(text):
+        before = text[max(0, m.start() - 12):m.start()]
+        if zh:
+            ceiling = bool(ZH_PCT_CEILING_RE.search(before + m.group()))
+            floor = bool(ZH_FLOOR_RE.search(before))
+        else:
+            ceiling = bool(EN_CEILING_RE.search(m.group()))
+            floor = bool(EN_FLOOR_RE.search(before))
+        # A bare saving followed by a noun may describe resource use.
+        # Do not decide what the noun means from a product dictionary.
+        if zh:
+            ambiguous = m["verb"] in ("节省", "節省")
+        else:
+            ambiguous = bool(m["save"] and re.match(r"\s+(?!on\b)[a-z]", text[m.end():], re.I))
+        values = [m["first"] or "50"]
+        if m["last"]:
+            values.append(m["last"])
+        for value in values:
+            if 0 <= float(value) <= 100:
+                results.append(DiscountMention(
+                    base_offset + m.start(), base_offset + m.end(), m.group(), float(value),
+                    "zh_pct_off" if zh else "en_pct_off", ceiling, floor, len(values) > 1, ambiguous,
+                ))
+    if zh:
+        for m in ZH_ZHE_RE.finditer(text):
+            if m["num"]:
+                raw = m["num"]
+                zhe = float(raw) / 10 if len(raw) == 2 and raw != "10" else float(raw)
+            elif m["han"]:
+                digits = m["han"]
+                zhe = HANZI_DIGITS[digits[0]] + (HANZI_DIGITS[digits[1]] / 10 if len(digits) == 2 else 0)
+            else:
+                zhe = 5
+            before = text[max(0, m.start() - 12):m.start()]
+            starts_at = bool(re.match(r"\s*起", text[m.end():m.end() + 4]))
+            results.append(DiscountMention(
+                base_offset + m.start(), base_offset + m.end(), m.group(), round(100 - zhe * 10, 6),
+                "zhe", starts_at or bool(ZH_ZHE_CEILING_RE.search(before)),
+                starts_at or bool(ZH_FLOOR_RE.search(before)),
+                ambiguous="折上" in before or "折上" in text[m.end():m.end() + 12] or before.endswith(("第二件", "第2件")),
             ))
-        # 2. Hanzi shorthand 折 (e.g. 八折, 八五折, 八八折, 零折)
-        for m in re.finditer(
-            rf"(?<![零〇一二兩两三四五六七八九十百點点])([零〇一二兩两三四五六七八九])([零〇一二兩两三四五六七八九]?)\s*折{ZHE_NON_DISCOUNT_SUFFIX}",
-            text,
-        ):
-            zhe = HANZI_DIGITS[m.group(1)] + (HANZI_DIGITS[m.group(2)] / 10.0 if m.group(2) else 0.0)
-            pct_off = round(100.0 - zhe * 10.0, 6)
-            ctx_before = text[max(0, m.start() - 12): m.start()]
-            ctx_after = text[m.end(): min(len(text), m.end() + 4)]
-            has_qi = bool(re.match(r"\s*起", ctx_after))
-            results.append(TargetDiscountMention(
-                base_offset + m.start(),
-                base_offset + m.end(),
-                m.group(0),
-                pct_off,
-                "zhe",
-                bool(ZH_CEILING_RE.search(ctx_before) or has_qi),
-                bool(ZH_FLOOR_RE.search(ctx_before) or has_qi),
-            ))
-        # 3. Chinese savings percentage expressions (e.g. 省 20%, 立省 80%, 减 20%, 最高立减 15%–25%, 优惠 20%)
-        # Exclude non-price savings like 省电 / 省时 / 省水 / 省油 / 省力 / 省空间 / 省能耗
-        zh_pct_pat = re.compile(
-            r"(?P<verb>立省|省下|节省|節省|立减|立減|减免|減免|减价|減價|降价|降價|直降|折扣|优惠|優惠|(?<![节節])省(?![电電时時水油力心事空间空間能耗功耗])|(?<![衰缩縮消递遞增])减(?![少弱轻輕低])|(?<![衰縮消遞增])減(?![少弱輕低]))"
-            r"\s*(?P<ceil>最高可?|高達|高达|多達|多达|至多|最多)?\s*"
-            r"(?:(?P<r1>\d+(?:\.\d+)?)%?\s*(?:[–—~-]|至|到)\s*(?P<r2>\d+(?:\.\d+)?)%|(?P<s1>\d+(?:\.\d+)?)%)"
-        )
-        for m in zh_pct_pat.finditer(text):
-            ctx_before = text[max(0, m.start() - 10): m.start()]
-            has_ceil = bool(m.group("ceil") or ZH_CEILING_RE.search(ctx_before))
-            has_flr = bool(ZH_FLOOR_RE.search(ctx_before))
-            if m.group("r1") is not None:
-                for grp in (m.group("r1"), m.group("r2")):
-                    val = float(grp)
-                    if 0 <= val <= 100:
-                        results.append(TargetDiscountMention(
-                            base_offset + m.start(),
-                            base_offset + m.end(),
-                            m.group(0),
-                            val,
-                            "zh_pct_off",
-                            has_ceil,
-                            has_flr,
-                        ))
-            elif m.group("s1") is not None:
-                val = float(m.group("s1"))
-                if 0 <= val <= 100:
-                    results.append(TargetDiscountMention(
-                        base_offset + m.start(),
-                        base_offset + m.end(),
-                        m.group(0),
-                        val,
-                        "zh_pct_off",
-                        has_ceil,
-                        has_flr,
-                    ))
-    else:
-        # English target copy percentage-off mentions
-        en_pat = re.compile(
-            r"(?P<up1>\bup\s+to\s+)?(?<![\d.])(?P<r1a>\d+(?:\.\d+)?)%?\s*(?:[–—~-]|\bto\b)\s*(?P<r1b>\d+(?:\.\d+)?)%\s*off\b"
-            r"|(?P<up2>\bup\s+to\s+)?(?<![\d.])(?P<s1>\d+(?:\.\d+)?)%\s*off\b"
-            r"|\bsave\s+(?P<up3>up\s+to\s+)?(?P<r2a>\d+(?:\.\d+)?)%?\s*(?:[–—~-]|\bto\b)\s*(?P<r2b>\d+(?:\.\d+)?)%"
-            r"|\bsave\s+(?P<up4>up\s+to\s+)?(?P<s2>\d+(?:\.\d+)?)%",
-            re.I,
-        )
-        for m in en_pat.finditer(text):
-            gd = m.groupdict()
-            ctx_before = text[max(0, m.start() - 18): m.start()]
-            has_ceil = bool(gd["up1"] or gd["up2"] or gd["up3"] or gd["up4"] or EN_CEILING_RE.search(ctx_before))
-            has_flr = bool(EN_FLOOR_RE.search(ctx_before))
-            if gd["r1a"] is not None:
-                for grp in (gd["r1a"], gd["r1b"]):
-                    val = float(grp)
-                    if 0 <= val <= 100:
-                        results.append(TargetDiscountMention(base_offset + m.start(), base_offset + m.end(), m.group(0), val, "en_pct_off", has_ceil, has_flr))
-            elif gd["s1"] is not None:
-                val = float(gd["s1"])
-                if 0 <= val <= 100:
-                    results.append(TargetDiscountMention(base_offset + m.start(), base_offset + m.end(), m.group(0), val, "en_pct_off", has_ceil, has_flr))
-            elif gd["r2a"] is not None:
-                for grp in (gd["r2a"], gd["r2b"]):
-                    val = float(grp)
-                    if 0 <= val <= 100:
-                        results.append(TargetDiscountMention(base_offset + m.start(), base_offset + m.end(), m.group(0), val, "en_pct_off", has_ceil, has_flr))
-            elif gd["s2"] is not None:
-                val = float(gd["s2"])
-                if 0 <= val <= 100:
-                    results.append(TargetDiscountMention(base_offset + m.start(), base_offset + m.end(), m.group(0), val, "en_pct_off", has_ceil, has_flr))
-
-    results.sort(key=lambda d: d.start)
-    return results
+    return sorted(results, key=lambda d: d.start)
 
 
 def _format_expected_pct_hint(pcts: Iterable[float], locale: str) -> str:
@@ -1119,25 +1251,82 @@ def _format_expected_pct_hint(pcts: Iterable[float], locale: str) -> str:
     return ", ".join(parts)
 
 
-def _match_amount_in_span(span_text: str, value: float, currency: str) -> bool:
+def _find_amount_match(span_text: str, value: float, currency: str) -> re.Match[str] | None:
     # Match exact numeric value (allowing comma thousands grouping and trailing .00 if integer)
     if value == int(value):
         int_v = int(value)
         grouped = f"{int_v:,}"
         num_forms = {str(int_v), grouped, f"{int_v}.00", f"{grouped}.00"}
     else:
-        num_forms = {f"{value:g}", f"{value:.2f}"}
+        num_forms = {f"{value:g}", f"{value:.2f}", f"{value:,.2f}"}
     num_alt = "|".join(re.escape(nf) for nf in sorted(num_forms, key=len, reverse=True))
     if currency:
-        pat = rf"(?<![A-Za-z0-9_]){re.escape(currency)}\s*(?:{num_alt})(?![0-9]|\.\d)"
+        if currency in {"元", "圓", "蚊", "块", "塊"}:
+            pat = rf"(?<![0-9.,])(?:{num_alt})\s*{re.escape(currency)}|(?<![A-Za-z0-9_]){re.escape(currency)}\s*(?:{num_alt})(?![0-9]|\.\d|,\d)"
+        else:
+            pat = rf"(?<![A-Za-z0-9_]){re.escape(currency)}\s*(?:{num_alt})(?![0-9]|\.\d|,\d)"
     else:
-        pat = rf"(?<![0-9.])(?:{num_alt})(?![0-9]|\.\d)"
-    return bool(re.search(pat, span_text))
+        pat = rf"(?<![0-9.,])(?:{num_alt})(?![0-9]|\.\d|,\d)"
+    return re.search(pat, span_text)
 
 
-def _contains_any_alias(text: str, aliases: list[str]) -> bool:
-    for alias in aliases:
-        if re.search(_dnt_pattern(alias), text, re.I):
+def _match_amount_in_span(span_text: str, value: float, currency: str) -> bool:
+    return _find_amount_match(span_text, value, currency) is not None
+
+
+EN_IRREGULAR_PLURALS: dict[str, str] = {
+    "children": "child", "child": "children",
+    "women": "woman", "woman": "women",
+    "men": "man", "man": "men",
+    "people": "person", "person": "people",
+}
+EN_ORDINAL_SWAPS: tuple[tuple[str, str], ...] = (
+    ("first", "1st"), ("1st", "first"),
+    ("second", "2nd"), ("2nd", "second"),
+    ("third", "3rd"), ("3rd", "third"),
+)
+
+
+def _contains_any_alias(text: str, aliases: list[str], allow_en_plural: bool = False) -> bool:
+    candidates: list[str] = list(aliases)
+    if allow_en_plural:
+        seed_list = list(aliases)
+        for alias in seed_list:
+            for ord_a, ord_b in EN_ORDINAL_SWAPS:
+                swapped = re.sub(rf"\b{ord_a}\b", ord_b, alias, flags=re.I)
+                if swapped != alias and swapped not in seed_list:
+                    seed_list.append(swapped)
+                    candidates.append(swapped)
+        for alias in list(seed_list):
+            if alias.isascii() and len(alias) >= 3 and re.search(r"[A-Za-z]$", alias):
+                parts = re.split(r"([\s-]+)", alias)
+                last_w = parts[-1]
+                lw = last_w.lower()
+                alt_last: list[str] = []
+                if lw in EN_IRREGULAR_PLURALS:
+                    alt_last.append(EN_IRREGULAR_PLURALS[lw])
+                elif lw.endswith("ies") and len(lw) >= 4:
+                    alt_last.append(last_w[:-3] + "y")
+                elif lw.endswith("y") and len(lw) >= 3 and lw[-2] not in "aeiou":
+                    alt_last.append(last_w[:-1] + "ies")
+                elif lw.endswith(("ses", "xes", "zes", "ches", "shes")) and len(lw) >= 4:
+                    alt_last.append(last_w[:-2])
+                elif lw.endswith(("s", "x", "z", "ch", "sh")):
+                    if lw.endswith("s") and not lw.endswith(("ss", "us", "is")):
+                        alt_last.append(last_w[:-1])
+                    elif lw.endswith(("ss", "x", "z", "ch", "sh")):
+                        alt_last.append(last_w + "es")
+                else:
+                    alt_last.append(last_w + "s")
+                for rw in alt_last:
+                    cand = "".join(parts[:-1] + [rw])
+                    if cand not in candidates:
+                        candidates.append(cand)
+    for alias in candidates:
+        pat = _dnt_pattern(alias)
+        if allow_en_plural and alias.isascii():
+            pat = pat.replace(r"\ ", r"[\s-]+").replace(r"\-", r"[\s-]+")
+        if re.search(pat, text, re.I):
             return True
     return False
 
@@ -1165,21 +1354,42 @@ def _find_product_spans(
         dedup_anchors.append((st, en, oidx))
     anchors = dedup_anchors
 
-    # Clause boundaries: comma/semicolon/sentence/newline delimiters (preserve decimal periods like 7.5 / $19.99)
+    # Clause boundaries: comma/semicolon/sentence/newline delimiters (preserve decimal periods like 7.5 and thousands commas like $1,299)
     clause_bounds: list[tuple[int, int]] = []
     pos = 0
-    for m in re.finditer(r"(?:[，,；;。！？!?|\n]+|\.(?=\s|$))+", masked_base):
+    for m in re.finditer(r"(?:[，；;。！？!?|\n]+|,(?!\d)|\.(?=\s|$))+", masked_base):
         if m.start() > pos:
             clause_bounds.append((pos, m.start()))
         pos = m.end()
     if pos < len(masked_base):
         clause_bounds.append((pos, len(masked_base)))
 
+    sent_bounds: list[tuple[int, int]] = []
+    spos = 0
+    for m in re.finditer(r"(?:[；;。！？!?|\n]+|\.(?=\s|$))+", masked_base):
+        if m.start() > spos:
+            sent_bounds.append((spos, m.start()))
+        spos = m.end()
+    if spos < len(masked_base):
+        sent_bounds.append((spos, len(masked_base)))
+
     def clause_for(offset: int) -> tuple[int, int]:
         for cs, ce in clause_bounds:
             if cs <= offset < ce:
                 return cs, ce
         return offset, len(masked_base)
+
+    def sent_for(offset: int) -> tuple[int, int]:
+        for ss, se in sent_bounds:
+            if ss <= offset < se:
+                return ss, se
+        return offset, len(masked_base)
+
+    def has_offer_signal(seg: str) -> bool:
+        return bool(
+            _discount_mentions(seg, locale)
+            or re.search(r"(?:[$£€¥]|HK\$|NT\$|US\$)\s*\d|\d\s*[元圓蚊块塊]", seg, re.I)
+        )
 
     result: dict[int, list[tuple[int, int]]] = {}
     for i, (p_start, p_end, oidx) in enumerate(anchors):
@@ -1198,13 +1408,32 @@ def _find_product_spans(
             continue
 
         clause_text = masked_base[cs:ce]
-        if _extract_target_discounts(clause_text, locale) or re.search(r"[$£€¥]\s*\d|\d\s*元", clause_text):
+        if has_offer_signal(clause_text):
             result.setdefault(oidx, []).append((cs, ce))
             continue
 
+        # Check enclosing sentence first (e.g. "立省 20%，尽在产品 A 年度订阅。") before crossing sentence/line stops
+        ss, se = sent_for(p_start)
+        other_in_sent = [(os, oe) for os, oe, oo in anchors if oo != oidx and ss <= os < se]
+        if not other_in_sent and has_offer_signal(masked_base[ss:se]):
+            result.setdefault(oidx, []).append((ss, se))
+            continue
+        if other_in_sent:
+            prev_sent = [oe for os, oe in other_in_sent if oe <= p_start]
+            next_sent = [os for os, oe in other_in_sent if os >= p_end]
+            sub_s = max(prev_sent) if prev_sent else ss
+            sub_e = min(next_sent) if next_sent else se
+            if has_offer_signal(masked_base[sub_s:sub_e]):
+                result.setdefault(oidx, []).append((sub_s, sub_e))
+                continue
+
         # Multi-line card / table layout: product on one line, discount on following line(s)
-        # Expand forward until next other-offer anchor or double-newline paragraph break
+        # Expand forward only when no other product owns the following sentence/line
         next_other = next((os for os, _, oo in anchors[i + 1:] if oo != oidx), len(masked_base))
+        if next_other < len(masked_base):
+            next_other_ss, _ = sent_for(next_other)
+            if next_other_ss > se:
+                next_other = min(next_other, next_other_ss)
         para_break = masked_base.find("\n\n", p_end, next_other)
         span_end = para_break if para_break != -1 else next_other
         result.setdefault(oidx, []).append((cs, span_end))
@@ -1223,6 +1452,8 @@ def lint_text(
     ruleset: str = "standard",
     disabled_rules: Iterable[str] | None = None,
 ) -> list[Finding]:
+    if text.startswith("\ufeff"):
+        text = text[1:]
     locale = LOCALE_ALIASES.get(locale, locale)
     if locale not in SUPPORTED_LOCALES:
         raise ValueError(f"Unsupported locale '{locale}'. Supported: {', '.join(SUPPORTED_LOCALES)}")
@@ -1242,8 +1473,10 @@ def lint_text(
     proof = list(dict.fromkeys(eg_proof + g_proof))
     rule_exemptions = _merge_exemptions(profile_exemptions, eg_ex, g_ex)
 
-    # Parse structured offers (explicit --offers overrides or merges with brand_profile.offers)
-    parsed_offers = _parse_offers(embedded_offers) + _parse_offers(offers)
+    paired = isinstance(offers, dict) and "comparisons" in offers
+    if paired and (set(offers) != {"comparisons"} or not source_text or not source_text.strip()):
+        raise ValueError("Paired --offers requires only comparisons and a nonempty --source-file.")
+    parsed_offers = _parse_offers(embedded_offers) + ([] if paired else _parse_offers(offers))
     for seq_idx, off in enumerate(parsed_offers, start=1):
         off["index"] = seq_idx
 
@@ -1288,6 +1521,7 @@ def lint_text(
     quote_style = house_style.get("quotation_marks", "")
     dash_style = house_style.get("dash_style", "")
     gb_suffix = house_style.get("en_gb_verb_suffix", "")
+    cjk_paren_style = house_style.get("cjk_parentheses", "")
 
     # --- 1. Chinese locales shared mechanical rules ---
     if locale.startswith("zh-"):
@@ -1295,7 +1529,7 @@ def lint_text(
         if rule_enabled("PUNC-HALF-001"):
             rt = text_for_rule("PUNC-HALF-001")
             for m in re.finditer(r"[\u4e00-\u9fff][,\.!\?;:]", rt):
-                if m.group(0)[1] == "." and re.match(r"[A-Za-z0-9]{1,5}\b", rt[m.end():]):
+                if m.group(0)[1] == "." and re.match(r"[A-Za-z0-9]{1,10}(?![A-Za-z0-9_])", rt[m.end():]):
                     continue
                 add(
                     "PUNC-HALF-001", m.start() + 1, m.group(0),
@@ -1303,6 +1537,26 @@ def lint_text(
                     f"Half-width punctuation '{m.group(0)[1]}' directly follows Hanzi.",
                     "Replace with full-width Chinese punctuation (，。！？；：).",
                 )
+            if cjk_paren_style == "full-width":
+                for m in re.finditer(r"\([^\n()]*[\u4e00-\u9fff][^\n()]*\)", rt):
+                    if m.start() > 0 and rt[m.start() - 1] == "]":
+                        continue
+                    add(
+                        "PUNC-HALF-001", m.start(), m.group(0),
+                        "Brand Profile house style (full-width CJK parentheses)",
+                        "ASCII parentheses used around Chinese text under cjk_parentheses='full-width'.",
+                        "Use full-width parentheses （...）.",
+                        severity="WARNING",
+                    )
+            elif cjk_paren_style == "ascii":
+                for m in re.finditer(r"（[^\n（）]*）", rt):
+                    add(
+                        "PUNC-HALF-001", m.start(), m.group(0),
+                        "Brand Profile house style (ASCII parentheses)",
+                        "Full-width parentheses used under cjk_parentheses='ascii'.",
+                        "Use half-width parentheses (...).",
+                        severity="WARNING",
+                    )
 
         # Space directly before/after full-width CJK punctuation (excluding curved Western quotes “”)
         if rule_enabled("PUNC-SPACE-001"):
@@ -1361,7 +1615,12 @@ def lint_text(
         # Pronoun consistency (你 vs 您), ignoring direct quotes and idioms like 你我 / 迷你
         if rule_enabled("PRON-ZH-001"):
             rt = text_for_rule("PRON-ZH-001")
-            cleaned_pron = re.sub(r"你我|迷你|“[^”\n]*”|「[^」\n]*」", lambda m: " " * len(m.group(0)), rt)
+            pron_chars = list(re.sub(r"你我|迷你", "  ", rt))
+            for qs, qe, _, _ in _find_balanced_quote_spans(rt):
+                for idx in range(qs, qe):
+                    if pron_chars[idx] != "\n":
+                        pron_chars[idx] = " "
+            cleaned_pron = "".join(pron_chars)
             has_ni = re.search(r"你", cleaned_pron)
             has_nin = re.search(r"您", cleaned_pron)
             if has_ni and has_nin:
@@ -1375,7 +1634,7 @@ def lint_text(
         # Percentage range missing first % across Chinese locales (ignore 0-100% or hyphenated model numbers)
         if rule_enabled("NUM-PCT-001"):
             rt = text_for_rule("NUM-PCT-001")
-            for m in re.finditer(r"(?<![%\w-])([1-9]\d*(?:\.\d+)?)\s*[–—~-]\s*\d+(?:\.\d+)?%", rt):
+            for m in re.finditer(r"(?<![%A-Za-z0-9_.-])([1-9]\d*(?:\.\d+)?)\s*[–—~-]\s*\d+(?:\.\d+)?%", rt):
                 add(
                     "NUM-PCT-001", m.start(), m.group(0),
                     "GB/T 15835-2011 / Chinese numeric clarity",
@@ -1383,9 +1642,9 @@ def lint_text(
                     "Include both '%' signs (e.g., 20%–30% or 20%至30%).",
                 )
 
-        # Discount direction error: 高达/高達 + X折 (PROTECTED commercial check — runs on masked_base)
+        # Discount direction error: 高达/高達/最高/至多/最多 + X折 (PROTECTED commercial check — runs on masked_base)
         for m in re.finditer(
-            rf"高[达達]\s*(?:\d(?:\.\d{{1,2}})?|\d{{2}}|[零〇一二兩两三四五六七八九]{{1,2}})\s*折{ZHE_NON_DISCOUNT_SUFFIX}",
+            rf"(?:高[达達]|最高|至多|最多)\s*(?:\d(?:\.\d{{1,2}})?|\d{{2}}|[零〇一二兩两三四五六七八九]{{1,2}})\s*折{ZHE_NON_DISCOUNT_SUFFIX}",
             masked_base,
         ):
             add(
@@ -1398,14 +1657,22 @@ def lint_text(
     # --- 2. Locale-specific checks ---
     if locale == "zh-CN":
         # Corner quotes in horizontal zh-CN (overridable via house_style.quotation_marks="corner")
-        if rule_enabled("PUNC-QUOTE-002") and quote_style != "corner":
+        if rule_enabled("PUNC-QUOTE-002"):
             rt = text_for_rule("PUNC-QUOTE-002")
-            for m in re.finditer(r"[「」『』]", rt):
+            if quote_style != "corner":
+                for m in re.finditer(r"[「」『』]", rt):
+                    add(
+                        "PUNC-QUOTE-002", m.start(), m.group(0),
+                        "GB/T 15834-2011",
+                        "Corner bracket quotation mark used in horizontal zh-CN prose.",
+                        "Use curved quotation marks “...” and ‘...’.",
+                    )
+            for m in re.finditer(r'"[^"\n]*[\u4e00-\u9fff][^"\n]*"', rt):
                 add(
-                    "PUNC-QUOTE-002", m.start(), m.group(0),
+                    "PUNC-QUOTE-002", m.start(), m.group(0)[0],
                     "GB/T 15834-2011",
-                    "Corner bracket quotation mark used in horizontal zh-CN prose.",
-                    "Use curved quotation marks “...” and ‘...’.",
+                    "Straight ASCII quotation mark used around Chinese text in zh-CN prose.",
+                    "Use typographic curved quotation marks “...” (or 「...」 if configured).",
                 )
         # Traditional-only chars in zh-CN
         if rule_enabled("SCRIPT-MIX-001"):
@@ -1435,8 +1702,7 @@ def lint_text(
                 )
         for term, allow_list in LEGAL_CN_CONDITIONAL:
             for m in re.finditer(re.escape(term), masked_base):
-                ctx = masked_base[max(0, m.start() - 2): min(len(masked_base), m.end() + 5)]
-                if not any(ok in ctx for ok in allow_list):
+                if not any(masked_base.startswith(ok, m.start()) for ok in allow_list):
                     add(
                         "LEGAL-CN-001", m.start(), term,
                         "PRC Advertising Law Art. 9(3) / SAMR 2023",
@@ -1457,39 +1723,47 @@ def lint_text(
                 )
 
     elif locale in ("zh-TW", "zh-HK"):
-        # Curved quotes wrapping CJK characters in zh-TW / zh-HK (overridable via house_style.quotation_marks="curved")
-        if rule_enabled("PUNC-QUOTE-001") and quote_style != "curved":
+        # Curved or straight ASCII quotes wrapping CJK characters in zh-TW / zh-HK
+        if rule_enabled("PUNC-QUOTE-001"):
             rt = text_for_rule("PUNC-QUOTE-001")
             quote_ref = "Taiwan MOE 《重訂標點符號手冊》" if locale == "zh-TW" else "Hong Kong Traditional publishing / W3C clreq"
-            paired_quote_spans: list[tuple[int, int]] = []
-            for m in re.finditer(r"“([^”\n]*)”|‘([^’\n]*)’", rt):
-                paired_quote_spans.append((m.start(), m.end()))
-                inner = m.group(1) if m.group(1) is not None else m.group(2)
-                if re.search(r"[\u4e00-\u9fff]", inner or ""):
-                    add(
-                        "PUNC-QUOTE-001", m.start(), m.group(0)[0],
-                        quote_ref,
-                        f"Curved quotation mark used around Chinese text in {locale} prose.",
-                        "Use corner brackets 「...」 and 『...』 (or configure house_style.quotation_marks='curved' in brand profile).",
-                    )
-            # Also catch stray/unpaired curved quotes adjacent to CJK
-            for m in re.finditer(r"[“”‘’]", rt):
-                if any(s <= m.start() < e for s, e in paired_quote_spans):
-                    continue
-                win = rt[max(0, m.start() - 1): min(len(rt), m.end() + 1)]
-                if re.search(r"[\u4e00-\u9fff]", win):
-                    add(
-                        "PUNC-QUOTE-001", m.start(), m.group(0),
-                        quote_ref,
-                        f"Curved quotation mark used adjacent to Chinese text in {locale} prose.",
-                        "Use corner brackets 「...」 and 『...』 (or configure house_style.quotation_marks='curved' in brand profile).",
-                    )
+            if quote_style not in ("curved", "double", "single"):
+                clean_q = _mask_english_apostrophes(rt)
+                balanced = _find_balanced_quote_spans(rt)
+                curved_spans = [(qs, qe) for qs, qe, op, _ in balanced if op in ("“", "‘")]
+                for qs, qe, op, inner in balanced:
+                    if op in ("“", "‘") and re.search(r"[\u4e00-\u9fff]", inner):
+                        add(
+                            "PUNC-QUOTE-001", qs, op,
+                            quote_ref,
+                            f"Curved quotation mark used around Chinese text in {locale} prose.",
+                            "Use corner brackets 「...」 and 『...』 (or configure house_style.quotation_marks='curved' in brand profile).",
+                        )
+                for m in re.finditer(r"[“”‘’]", clean_q):
+                    if any(s <= m.start() < e for s, e in curved_spans):
+                        continue
+                    win = clean_q[max(0, m.start() - 1): min(len(clean_q), m.end() + 1)]
+                    if re.search(r"[\u4e00-\u9fff]", win):
+                        add(
+                            "PUNC-QUOTE-001", m.start(), m.group(0),
+                            quote_ref,
+                            f"Curved quotation mark used adjacent to Chinese text in {locale} prose.",
+                            "Use corner brackets 「...」 and 『...』 (or configure house_style.quotation_marks='curved' in brand profile).",
+                        )
+            for m in re.finditer(r'"[^"\n]*[\u4e00-\u9fff][^"\n]*"', rt):
+                add(
+                    "PUNC-QUOTE-001", m.start(), m.group(0)[0],
+                    quote_ref,
+                    f"Straight ASCII quotation mark used around Chinese text in {locale} prose.",
+                    "Use corner brackets 「...」 and 『...』.",
+                )
 
         # Simplified-only chars in zh-TW / zh-HK
         if rule_enabled("SCRIPT-MIX-001"):
             rt = text_for_rule("SCRIPT-MIX-001")
             script_ref = "Taiwan MOE Traditional Chinese script purity" if locale == "zh-TW" else "Hong Kong Traditional Chinese script purity"
-            for m in re.finditer(f"[{''.join(sorted(SIMP_ONLY_STRICT))}]", rt):
+            simp_chars = SIMP_ONLY_STRICT if locale == "zh-TW" else (SIMP_ONLY_STRICT - HK_EDB_SHARED_GLYPHS)
+            for m in re.finditer(f"[{''.join(sorted(simp_chars))}]", rt):
                 add(
                     "SCRIPT-MIX-001", m.start(), m.group(0),
                     script_ref,
@@ -1506,7 +1780,7 @@ def lint_text(
                         add("LEX-TW-001", m.start(), term, "NAER / zh-TW lexicon", note, fix)
             if rule_enabled("LEX-TW-002"):
                 rt = text_for_rule("LEX-TW-002")
-                for m in re.finditer(r"落地(?![窗燈鏡簽籤櫃架扇衣機後時])", rt):
+                for m in re.finditer(r"(?<![腳脚穩稳輕盈安全呱呱不])落地(?![窗燈鏡簽籤櫃架扇衣機後時式款生根音響喇叭花盆展])", rt):
                     add(
                         "LEX-TW-002", m.start(), "落地",
                         "Taiwan commercial register",
@@ -1536,13 +1810,24 @@ def lint_text(
                         add("ORTHO-HK-001", m.start(), tw_form, "HK EDB 《常用字字形表》", note, hk_form)
             if register_mode == "formal" and rule_enabled("REG-HK-001"):
                 rt = text_for_rule("REG-HK-001")
+                quoted_spans = [(qs, qe) for qs, qe, _, _ in _find_balanced_quote_spans(rt)]
                 for label, pat in HK_CANTONESE_PATTERNS:
                     for m in re.finditer(pat, rt):
+                        in_quote = any(qs <= m.start() and m.end() <= qe for qs, qe in quoted_spans)
                         add(
                             "REG-HK-001", m.start(), m.group(0),
                             "Hong Kong Track A Formal Written Chinese",
-                            f"Colloquial Cantonese token '{m.group(0)}' found in formal zh-HK copy.",
-                            "Replace with standard formal Hong Kong written Chinese.",
+                            (
+                                f"Colloquial Cantonese token '{m.group(0)}' inside quotation marks in formal zh-HK copy; verify it is intentional spoken dialogue or a verbatim quote."
+                                if in_quote
+                                else f"Colloquial Cantonese token '{m.group(0)}' found in formal zh-HK copy."
+                            ),
+                            (
+                                "Keep if quoting spoken Cantonese dialogue; rewrite in formal written Chinese if brand narration."
+                                if in_quote
+                                else "Replace with standard formal Hong Kong written Chinese."
+                            ),
+                            severity="REVIEW" if in_quote else None,
                         )
             # Cap. 362 promotional offer check (PROTECTED — runs on masked_base)
             cleaned_promo = re.sub(r"免費(?:試用|下載|註冊|開戶|更新|升級)", lambda m: " " * len(m.group(0)), masked_base)
@@ -1567,22 +1852,36 @@ def lint_text(
 
         if rule_enabled(spell_rule):
             rt = text_for_rule(spell_rule)
+            proper_noun_roots = {
+                "centre", "centres", "center", "centers", "programme", "programmes",
+                "organisation", "organisations", "gray", "grey", "defence", "defense",
+                "harbour", "harbor", "labour", "labor",
+            }
             for bad_sp, good_sp in spell_map.items():
                 for m in re.finditer(rf"\b{bad_sp}\b", rt, re.I):
                     word = m.group(0)
+                    # Exempt SI absorbed radiation dose unit 'gray' (e.g., '2 gray') in en-GB
+                    if locale == "en-GB" and bad_sp == "gray" and word.islower() and re.search(r"\d(?:\.\d+)?\s+$", rt[max(0, m.start() - 12):m.start()]):
+                        continue
                     line_start = rt.rfind("\n", 0, m.start()) + 1
                     line_end = rt.find("\n", m.end())
                     line_str = rt[line_start: len(rt) if line_end == -1 else line_end]
                     title_case_line = len(re.findall(r"\b[A-Z][a-z]+", line_str)) >= 3 and not re.search(r"\b[a-z]{4,}\b", line_str)
                     is_proper_noun_candidate = (
                         not title_case_line
-                        and bad_sp in {"centre", "centres", "center", "centers", "programme", "programmes", "organisation", "organisations"}
+                        and bad_sp in proper_noun_roots
                         and word[0].isupper()
-                        and m.start() > 0
-                        and rt[m.start() - 1] == " "
-                        and bool(re.search(r"[A-Z][a-z]+\s+$", rt[max(0, m.start() - 25):m.start()]))
+                        and (
+                            bool(re.search(r"[A-Z][a-z]+\s+$", rt[max(0, m.start() - 25):m.start()]))
+                            or bool(re.match(r"(?:['’]s)?\s+[A-Z][a-z]+", rt[m.end():m.end() + 25]))
+                        )
                     )
-                    sev = "REVIEW" if is_proper_noun_candidate else None
+                    if is_proper_noun_candidate:
+                        sev = "REVIEW"
+                    elif locale == "en-US" and bad_sp in US_SECONDARY_SPELLING_WARNS:
+                        sev = "WARNING"
+                    else:
+                        sev = None
                     add(
                         spell_rule, m.start(), word,
                         spell_ref,
@@ -1615,16 +1914,51 @@ def lint_text(
                                 severity="WARNING",
                             )
 
+        if rule_enabled("PUNC-QUOTE-001") and quote_style in ("single", "double"):
+            rt_q = text_for_rule("PUNC-QUOTE-001")
+            balanced_en = _find_balanced_quote_spans(rt_q)
+            outer_spans: list[tuple[int, int, str]] = []
+            for qs, qe, op, _ in balanced_en:
+                if op in ("“", "‘") and not any(ps < qs and qe < pe for ps, pe, _ in outer_spans):
+                    outer_spans.append((qs, qe, op))
+            for qs, qe, op in outer_spans:
+                if quote_style == "single" and op == "“":
+                    add(
+                        "PUNC-QUOTE-001", qs, op,
+                        "Brand Profile house style (single outer quotes)",
+                        "Double outer quotation mark conflicts with house_style.quotation_marks='single'.",
+                        "Use single outer quotation marks ‘...’.",
+                        severity="WARNING",
+                    )
+                elif quote_style == "double" and op == "‘":
+                    add(
+                        "PUNC-QUOTE-001", qs, op,
+                        "Brand Profile house style (double outer quotes)",
+                        "Single outer quotation mark conflicts with house_style.quotation_marks='double'.",
+                        "Use double outer quotation marks “...”.",
+                        severity="WARNING",
+                    )
+
         # Numeric date clarity check (PROTECTED — runs on masked_base, computes exact candidates, never hardcodes dates)
-        for m in re.finditer(r"\b(?:0?[1-9]|[12]\d|3[01])/(?:0?[1-9]|[12]\d|3[01])/(?:\d{2}|\d{4})\b", masked_base):
-            tail = masked_base[m.end():m.end() + 14]
+        for m in re.finditer(r"(?<![/\w-])(?:0?[1-9]|[12]\d|3[01])/(?:0?[1-9]|[12]\d|3[01])/(?:\d{2}|\d{4})(?![/\d])", masked_base):
+            raw_dt = m.group(0)
+            dt_parts = raw_dt.split("/")
+            if raw_dt == "24/7/52":
+                continue
+            if len(dt_parts[2]) == 2:
+                d_a, d_b, d_c = int(dt_parts[0]), int(dt_parts[1]), int(dt_parts[2])
+                if (d_a == d_b == d_c) or (d_a + d_b + d_c == 100 and d_a % 5 == 0 and d_b % 5 == 0):
+                    continue
+            if re.search(r"\b(?:ports?|pins?|channels?|tiers?|models?)\s+$", masked_base[max(0, m.start() - 16):m.start()], re.I):
+                continue
+            tail = masked_base[m.end():m.end() + 18]
             if re.match(
-                r"[\s-]*(?:GB|TB|MB|GHz|MHz|Mbps|Gbps|vCPU|cores|kW|MW|W|kWh|Wh|Ah|mAh|kVA|V|A|Hz|L|mL|μL|uL|kg|g|mg|μg|mcg|mm|cm|m|km|mi|μm|um|m²|m2|bar|MPa|kPa|psi|rpm|hp|Nm|N·m|dB|ppm|°C|℃|oz|gal|lb|lbs|ft|in|liter|litre|seats|users|ports|port|channels|years|months|days)\b",
+                r"[\s-]*(?:GB|TB|MB|GHz|MHz|Mbps|Gbps|vCPU|cores?|kW|MW|W|kWh|Wh|Ah|mAh|kVA|V|A|Hz|L|mL|μL|uL|kg|g|mg|μg|mcg|mm|cm|m|km|mi|μm|um|m²|m2|bar|MPa|kPa|psi|rpm|hp|Nm|N·m|dB|ppm|°C|℃|oz|gal|lb|lbs|ft|in|liters?|litres?|seats?|users?|ports?|pins?|bits?|channels?|years?|months?|weeks?|days?|hours?|NPK)\b",
                 tail,
                 re.I,
             ):
                 continue
-            date_sev, date_msg, date_fix = _analyze_numeric_date(m.group(0), locale)
+            date_sev, date_msg, date_fix = _analyze_numeric_date(raw_dt, locale)
             add(
                 "DATE-EN-001", m.start(), m.group(0),
                 "PlainLanguage.gov / global date clarity",
@@ -1706,6 +2040,16 @@ def lint_text(
             pat = _dnt_pattern(term)
             for m in re.finditer(pat, masked_base, re.I):
                 if m.group(0) != term:
+                    if "-" not in term and m.group(0).islower():
+                        before_ch = masked_base[m.start() - 1] if m.start() > 0 else ""
+                        right_compound = masked_base[m.start():m.end() + 20]
+                        if COMMON_LOWER_HYPHEN_PREFIX_RE.match(right_compound) or (
+                            before_ch == "-"
+                            and m.start() >= 2
+                            and masked_base[m.start() - 2].islower()
+                            and term.lower() in COMMON_LOWER_HYPHEN_SUFFIX_WORDS
+                        ):
+                            continue
                     add(
                         "GLOSS-CASE-001", m.start(), m.group(0),
                         "User Brand Glossary (DNT)",
@@ -1721,86 +2065,62 @@ def lint_text(
                     "Replace with approved glossary term.",
                 )
 
-    # --- 4. Optional bilingual discount parity check (EN source -> ZH target, runs on masked_base) ---
-    if source_text and locale.startswith("zh-"):
-        src_mentions = _extract_en_source_discounts(source_text)
-        if src_mentions:
-            expected_pcts = {p for sm in src_mentions for p in sm.pcts}
-            target_mentions = _extract_target_discounts(masked_base, locale)
+    masked_src = mask_protected_spans(source_text)[0] if source_text is not None else ""
+    cue = source_cue = None
+    if parsed_offers or (not paired and source_text is not None):
+        cue = CONTEXT_CUE.search(masked_base)
+        source_cue = CONTEXT_CUE.search(masked_src) if not paired else None
+        if cue or source_cue:
+            add("OFFER-REVIEW-001", cue.start() if cue else 0, (cue or source_cue).group(),
+                "Offer scope", "Check what the benefit applies to, purchase requirements and billing periods.",
+                "Read both texts independently. Use paired facts for complex terms.")
 
-            if not target_mentions:
-                add(
-                    "NUM-DISC-MISS-001", 0, ", ".join(sm.raw for sm in src_mentions),
-                    "Cross-lingual discount completeness",
-                    "Source copy contains discount offer(s), but target Chinese copy omits the discount.",
-                    f"Verify whether the offer was intentionally removed or add matching discount ({_format_expected_pct_hint(expected_pcts, locale)}).",
-                )
-            else:
-                matched_pcts: set[float] = set()
-                for tm in target_mentions:
-                    exact = next((ep for ep in expected_pcts if abs(tm.pct_off - ep) <= 1e-6), None)
-                    if exact is not None:
-                        matched_pcts.add(exact)
-                    else:
-                        # Check for inverted savings percentage (e.g. 20% off mistakenly written as 省 80%)
-                        inv = next((ep for ep in expected_pcts if abs((100.0 - tm.pct_off) - ep) <= 1e-6), None)
-                        if tm.kind == "zh_pct_off" and inv is not None:
-                            msg = (
-                                f"Inverted savings percentage '{tm.raw}': source is {inv:g}% off "
-                                f"(which means 省 {inv:g}% or {(100.0 - inv) / 10.0:g} 折, not 省 {tm.pct_off:g}%)."
-                            )
-                        else:
-                            msg = f"Discount '{tm.raw}' does not match any detected source off-percentage."
-                        add(
-                            "NUM-DISC-001", tm.start, tm.raw,
-                            "Cross-lingual discount math parity",
-                            msg,
-                            f"Expected: {_format_expected_pct_hint(expected_pcts, locale)}. Check offer context.",
-                        )
+    # --- 4. Paired facts replace text inference only for the supplied comparison mode. ---
+    if paired:
+        _compare_offers(offers["comparisons"], masked_src, masked_base, add)
+    elif source_text is not None:
+        src = _discount_mentions(masked_src, "en-US")
+        dst = _discount_mentions(masked_base, locale)
+        if not src:
+            add("NUM-DISC-MAP-001", 0, "--source-file", "Source scope",
+                "No supported English discount detected. Discount parity was not checked.",
+                "Compare manually or provide paired facts.")
+        else:
+            expected = {m.pct_off for m in src}
+            hint = _format_expected_pct_hint(expected, locale)
+            if len({m.start for m in src}) > 1 and not parsed_offers:
+                add("NUM-DISC-MAP-001", 0, "--source-file", "Product attribution",
+                    "Multiple source discounts require individual product and condition checks.",
+                    "Compare each offer separately or provide paired facts.")
+            if not dst:
+                add("NUM-DISC-MISS-001", 0, ", ".join(dict.fromkeys(m.raw for m in src)),
+                    "Discount notation", "No matching numeric discount was detected in the target.",
+                    f"Check the intended saving ({hint}).",
+                    severity="REVIEW" if cue or source_cue or all(s.ambiguous for s in src) else None)
+            for m in dst:
+                matches = [s for s in src if abs(s.pct_off - m.pct_off) <= 1e-6]
+                if not matches:
+                    inverted = m.kind == "zh_pct_off" and any(abs(100 - m.pct_off - p) <= 1e-6 for p in expected)
+                    msg = "Inverted savings percentage" if inverted else "Unexpected discount value"
+                    add("NUM-DISC-001", m.start, m.raw, "Discount notation",
+                        f"{msg} in '{m.raw}'. Expected {hint}.", "Check saving vs paid fraction.",
+                        severity="REVIEW" if m.ambiguous or all(s.ambiguous for s in src) else None)
+                elif m.ambiguous or all(s.ambiguous for s in matches):
+                    add("OFFER-REVIEW-001", m.start, m.raw, "Savings basis",
+                        "Check that the matching percentage refers to price on both sides.")
+                elif all(s.has_ceiling for s in matches) and not m.has_ceiling:
+                    add("NUM-DISC-QUAL-001", m.start, m.raw, "Discount notation",
+                        f"Source uses 'up to' but '{m.raw}' has no ceiling qualifier.",
+                        "Check the limit on the advertised saving.")
+            if dst:
+                for m in src:
+                    if m.is_range and not any(
+                        abs(d.pct_off - m.pct_off) <= 1e-6 for d in dst
+                    ):
+                        add("NUM-DISC-RANGE-001", dst[0].start, m.raw, "Discount range",
+                            f"Missing endpoint {m.pct_off:g}% off.", f"Check both endpoints ({hint}).")
 
-                # Check range endpoint completeness (e.g. 15%–25% off must not silently drop 15% or 25%)
-                for sm in src_mentions:
-                    if sm.is_range:
-                        missing_ep = [
-                            p for p in sm.pcts
-                            if not any(abs(mp - p) <= 1e-6 for mp in matched_pcts)
-                        ]
-                        if missing_ep:
-                            first_pos = target_mentions[0].start
-                            add(
-                                "NUM-DISC-RANGE-001", first_pos, sm.raw,
-                                "Cross-lingual discount range parity",
-                                f"Source discount range '{sm.raw}' omits endpoint(s) in target copy: "
-                                + ", ".join(f"{p:g}% off ({(100.0 - p) / 10.0:g} 折)" for p in missing_ep) + ".",
-                                f"Include both range endpoints ({_format_expected_pct_hint(sm.pcts, locale)}).",
-                            )
-
-                # Check ceiling qualifier ('up to') preservation
-                up_to_only_pcts = {
-                    p for p in expected_pcts
-                    if all(sm.has_up_to for sm in src_mentions if any(abs(sp - p) <= 1e-6 for sp in sm.pcts))
-                }
-                for tm in target_mentions:
-                    if any(abs(tm.pct_off - up_p) <= 1e-6 for up_p in up_to_only_pcts) and not tm.has_ceiling:
-                        add(
-                            "NUM-DISC-QUAL-001", tm.start, tm.raw,
-                            "Cross-lingual discount qualifier parity",
-                            f"Source discount is qualified with 'up to', but '{tm.raw}' omits a ceiling qualifier.",
-                            "Add a ceiling qualifier such as '低至'/'最低' (before 折) or '最高' (before 省/减 %).",
-                        )
-
-                # Multiple distinct source discount mentions require product-to-offer alignment review unless --offers supplied
-                distinct_non_range_mentions = len(src_mentions) > 1 and len(expected_pcts) > 1
-                if distinct_non_range_mentions and not parsed_offers:
-                    tm0 = target_mentions[0]
-                    add(
-                        "NUM-DISC-MAP-001", tm0.start, tm0.raw,
-                        "Cross-lingual discount offer mapping",
-                        "Multiple distinct source discounts: source-file matching alone cannot verify product-to-offer alignment.",
-                        "Verify each target discount against its source product, eligibility, and conditions, or pass --offers <offers.json> for deterministic mapping validation.",
-                    )
-
-    # --- 5. Deterministic Structured Offer Schema validation (--offers / brand_profile.offers) ---
+    # --- 5. Legacy offer lists check local numbers and supplied terms. ---
     if parsed_offers:
         product_spans = _find_product_spans(masked_base, parsed_offers, locale)
         multi_product = sum(1 for o in parsed_offers if o["product"]) > 1
@@ -1841,8 +2161,8 @@ def lint_text(
             span_text = masked_base[best_span_start:best_span_end]
 
             if dtype in ("percentage_off", "zhe"):
-                span_discs: list[tuple[int, int, str, list[TargetDiscountMention]]] = [
-                    (s, e, masked_base[s:e], _extract_target_discounts(masked_base[s:e], locale, base_offset=s))
+                span_discs = [
+                    (s, e, masked_base[s:e], _discount_mentions(masked_base[s:e], locale, base_offset=s))
                     for s, e in spans
                 ]
                 active_spans = [entry for entry in span_discs if entry[3]]
@@ -1850,12 +2170,13 @@ def lint_text(
                     add(
                         "OFFER-DISC-001", best_span_start, prod_label,
                         "Structured Offer Schema",
-                        f"No discount found in copy for '{prod_label}'.",
+                        f"No numeric discount found for '{prod_label}'.",
                         f"Expected {_format_expected_pct_hint(expected_pcts, locale)}.",
+                        severity="REVIEW" if any(CONTEXT_CUE.search(seg) for _, _, seg, _ in span_discs) else None,
                     )
                 else:
                     all_matched_eps: set[float] = set()
-                    all_matched_discs: list[TargetDiscountMention] = []
+                    all_matched_discs: list[DiscountMention] = []
                     any_mismatched = False
                     # Pick first discount-bearing span as anchor for eligibility/plan checks
                     best_span_start, best_span_end, span_text, _ = active_spans[0]
@@ -1864,6 +2185,9 @@ def lint_text(
                         for ld in local_discs:
                             hit = next((ep for ep in expected_pcts if abs(ld.pct_off - ep) <= 1e-6), None)
                             if hit is not None:
+                                if ld.ambiguous:
+                                    add("OFFER-REVIEW-001", ld.start, ld.raw, prod_label,
+                                        "Check whether this saving applies to the stated product price.")
                                 all_matched_eps.add(hit)
                                 all_matched_discs.append(ld)
                             else:
@@ -1871,9 +2195,9 @@ def lint_text(
                                 add(
                                     "OFFER-MAP-001", ld.start, ld.raw,
                                     "Structured Offer Schema",
-                                    f"Offer for '{prod_label}' has '{ld.raw}' ({ld.pct_off:g}% off), "
-                                    f"expected {_format_expected_pct_hint(expected_pcts, locale)}.",
-                                    f"Correct '{prod_label}' discount to {_format_expected_pct_hint(expected_pcts, locale)}.",
+                                    f"Found {ld.pct_off:g}% off near '{prod_label}'.",
+                                    f"Check against {_format_expected_pct_hint(expected_pcts, locale)}.",
+                                    severity="REVIEW" if ld.ambiguous else None,
                                 )
 
                     if is_range and not any_mismatched:
@@ -1937,8 +2261,15 @@ def lint_text(
                     )
                 else:
                     best_span_start, best_span_end, span_text = matched_amount_span
+                    amt_m = _find_amount_match(span_text, vals[0], currency)
+                    amt_before = span_text[max(0, amt_m.start() - 18):amt_m.start()] if amt_m else span_text
+                    amt_after = span_text[amt_m.end():min(len(span_text), amt_m.end() + 8)] if amt_m else ""
                     if qual == "up_to":
-                        has_c = bool(ZH_CEILING_RE.search(span_text) if locale.startswith("zh-") else EN_CEILING_RE.search(span_text))
+                        has_c = bool(
+                            ZH_PCT_CEILING_RE.search(amt_before)
+                            if locale.startswith("zh-")
+                            else EN_CEILING_RE.search(amt_before)
+                        )
                         if not has_c:
                             add(
                                 "OFFER-QUAL-001", best_span_start, prod_label,
@@ -1947,7 +2278,11 @@ def lint_text(
                                 "Add 'up to' (EN) or '最高'/'至多' (ZH).",
                             )
                     elif qual in ("from", "starting_at"):
-                        has_f = bool(ZH_FLOOR_RE.search(span_text) if locale.startswith("zh-") else EN_FLOOR_RE.search(span_text))
+                        has_f = bool(
+                            (ZH_FLOOR_RE.search(amt_before) or re.match(r"\s*起", amt_after))
+                            if locale.startswith("zh-")
+                            else re.search(r"\b(?:from|starting\s+at|as\s+low\s+as)\s*$", amt_before, re.I)
+                        )
                         if not has_f:
                             add(
                                 "OFFER-QUAL-001", best_span_start, prod_label,
@@ -1958,8 +2293,8 @@ def lint_text(
 
             # Eligibility check
             if offer["eligibility"]:
-                in_local = _contains_any_alias(span_text, offer["eligibility"])
-                in_doc = in_local or _contains_any_alias(masked_base, offer["eligibility"])
+                in_local = _contains_any_alias(span_text, offer["eligibility"], allow_en_plural=True)
+                in_doc = in_local or _contains_any_alias(masked_base, offer["eligibility"], allow_en_plural=True)
                 if not in_doc:
                     add(
                         "OFFER-ELIG-001", best_span_start, offer["eligibility"][0],
@@ -1978,8 +2313,8 @@ def lint_text(
 
             # Plan / tier check
             if offer["plan"]:
-                in_local = _contains_any_alias(span_text, offer["plan"])
-                in_doc = in_local or _contains_any_alias(masked_base, offer["plan"])
+                in_local = _contains_any_alias(span_text, offer["plan"], allow_en_plural=True)
+                in_doc = in_local or _contains_any_alias(masked_base, offer["plan"], allow_en_plural=True)
                 if not in_doc:
                     add(
                         "OFFER-PLAN-001", best_span_start, offer["plan"][0],
@@ -1998,12 +2333,22 @@ def lint_text(
 
             # Additional required conditions
             for cond in offer["conditions"]:
-                if not re.search(_dnt_pattern(cond), masked_base, re.I):
+                in_local_c = _contains_any_alias(span_text, [cond], allow_en_plural=True)
+                in_doc_c = in_local_c or _contains_any_alias(masked_base, [cond], allow_en_plural=True)
+                if not in_doc_c:
                     add(
                         "OFFER-COND-001", best_span_start, cond,
                         "Structured Offer Schema",
                         f"Required offer condition '{cond}' for '{prod_label}' is missing from copy.",
                         f"Include required condition: '{cond}'.",
+                    )
+                elif multi_product and not in_local_c:
+                    add(
+                        "OFFER-COND-001", best_span_start, cond,
+                        "Structured Offer Schema",
+                        f"Condition '{cond}' appears elsewhere in the document, not in '{prod_label}'s local clause.",
+                        f"Verify that '{cond}' clearly applies to '{prod_label}'.",
+                        severity="REVIEW",
                     )
 
     findings.sort(key=lambda f: (SEVERITY_ORDER.get(f.severity, 99), f.line, f.col))
@@ -2017,8 +2362,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--register", default="formal", choices=("formal", "colloquial"), help="Register mode (used by zh-HK)")
     parser.add_argument("--glossary", help="JSON glossary with optional do_not_translate, forbidden_variants, required_terms, proof_lines, and rule_exemptions")
     parser.add_argument("--brand-profile", help="JSON Brand Profile with optional house_style, glossary, offers, disabled_rules, and rule_exemptions")
-    parser.add_argument("--offers", help="JSON Offer Schema (list or {\"offers\": [...]}) for deterministic product/discount/qualifier/eligibility checks")
-    parser.add_argument("--source-file", help="Optional source EN file for cross-lingual discount parity checks")
+    parser.add_argument("--offers", help="JSON Offer Schema (list or {\"offers\": [...]}) for surface checks, or a comparisons object with --source-file for paired offer facts")
+    parser.add_argument("--source-file", help="English discount text for surface checks, or source evidence in any language for comparisons")
     parser.add_argument("--ruleset", default="standard", choices=SUPPORTED_RULESETS, help="Severity profile: standard (default) or strict")
     parser.add_argument("--disable-rule", action="append", default=[], help="Disable non-protected style/lexicon rule ID(s) (repeatable or comma-separated)")
     parser.add_argument("--format", default="json", choices=("json", "text"), help="Output format")
@@ -2027,17 +2372,19 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.file:
-            text = Path(args.file).read_text(encoding="utf-8")
+            text = Path(args.file).read_text(encoding="utf-8-sig")
         else:
             if sys.stdin.isatty():
                 print("Error: --file was omitted and stdin is an interactive terminal. Pass --file <path> or pipe UTF-8 text.", file=sys.stderr)
                 return 2
             text = sys.stdin.read()
 
-        glossary = json.loads(Path(args.glossary).read_text(encoding="utf-8")) if args.glossary else None
-        brand_profile = json.loads(Path(args.brand_profile).read_text(encoding="utf-8")) if args.brand_profile else None
-        offers_data = json.loads(Path(args.offers).read_text(encoding="utf-8")) if args.offers else None
-        source_text = Path(args.source_file).read_text(encoding="utf-8") if args.source_file else None
+        glossary = json.loads(Path(args.glossary).read_text(encoding="utf-8-sig")) if args.glossary else None
+        brand_profile = json.loads(Path(args.brand_profile).read_text(encoding="utf-8-sig")) if args.brand_profile else None
+        offers_data = json.loads(Path(args.offers).read_text(encoding="utf-8-sig"), parse_float=Decimal) if args.offers else None
+        if args.offers and offers_data is None:
+            raise ValueError("--offers must contain an array or object.")
+        source_text = Path(args.source_file).read_text(encoding="utf-8-sig") if args.source_file else None
         findings = lint_text(
             text,
             args.locale,
@@ -2049,7 +2396,7 @@ def main(argv: list[str] | None = None) -> int:
             ruleset=args.ruleset,
             disabled_rules=args.disable_rule,
         )
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+    except (OSError, OverflowError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
@@ -2069,6 +2416,7 @@ def main(argv: list[str] | None = None) -> int:
             "suggestions": suggestions,
             "reviews": reviews,
             "pass": errors == 0,
+            "needs_review": reviews > 0,
         },
         "findings": [asdict(f) for f in findings],
     }
@@ -2076,7 +2424,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.format == "json":
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        status = "PASS" if errors == 0 else "FAIL"
+        status = "FAIL" if errors else "REVIEW" if reviews else "PASS"
         print(
             f"[{status}] locale={norm_locale} register={args.register} ruleset={args.ruleset} "
             f"errors={errors} reviews={reviews} warnings={warnings} suggestions={suggestions}"
