@@ -28,17 +28,50 @@ proof: []   # revision, outstanding question, location, owner
 
 ## Optional checks for one approved surface
 
-Supply a JSON object to --glossary. A nested glossary object is also supported. Restrict the file to one locale, version and view. This is a minimal example for a leaflet.
+Supply a JSON object to `--glossary` (or embed it inside `--brand-profile profile.json`). Restrict the file to one locale, version and view. Unknown keys are rejected strictly. This is a minimal example for a leaflet.
 
 ```json
 {
   "do_not_translate": ["Color Dock"],
   "forbidden_variants": ["Colour Dock"],
   "required_terms": ["Color Dock"],
-  "proof_lines": ["Up to 9 hours¹", "¹ Audio only.", "© 2027 Sitka Works"]
+  "proof_lines": ["Up to 9 hours¹", "¹ Audio only.", "© 2027 Sitka Works"],
+  "rule_exemptions": {
+    "LEX-TW-001": ["激光干涉儀"]
+  }
 }
 ```
 
-Keep-in-English terms protect exact spelling and case when present. Only required_terms demands that a term appear. Include a protected control or product label in both lists when it must be present and exempt from ordinary spelling checks. Do not exempt ordinary prose or protected terms from unrelated claims review.
+`do_not_translate` enforces exact casing and exempts only surface/language rules (spelling, script, regional lexicon, punctuation)—it never masks commercial accuracy, discount/offer, date, or legal-screening checks. Use `rule_exemptions` for narrow per-rule exceptions on non-protected style or lexicon rules. Only `required_terms` demands that a term appear.
+
+## Brand Profile & Offer Schema JSON for the linter
+
+Pass `--brand-profile profile.json` to connect brand house style directly to `marcom_lint.py` (`quotation_marks`, `en_gb_verb_suffix`, `dash_style`, `cjk_parentheses`, plus optional `disabled_rules`, `rule_exemptions`, `glossary`, and `offers`). Protected commercial, offer, date, legal-screening, glossary, and proof rules cannot be disabled or exempted.
+
+```json
+{
+  "brand_name": "Acme TW",
+  "house_style": {
+    "quotation_marks": "curved",
+    "en_gb_verb_suffix": "-ise"
+  },
+  "disabled_rules": ["STYLE-SLOP-001"]
+}
+```
+
+For multi-product or qualified promotions, pass `--offers offers.json` (array or `{"offers": [...]}`; the agent can extract this from the brief) to verify product-to-discount alignment, ceiling qualifiers (`up_to`), eligibility, plan scope, and required conditions deterministically across all 5 locales:
+
+```json
+[
+  {
+    "product": "Product A",
+    "discount_type": "percentage_off",
+    "discount_value": 20,
+    "qualifier": "up_to",
+    "eligibility": "new customers",
+    "plan": "annual"
+  }
+]
+```
 
 For a return proof, use proof_lines only for approved single lines expected exactly once. Include the marker in both the qualified line and its matching note. Compare each independent crop separately. For flexible copy, inspect the relationship manually. Supply plain, visible text. The check ignores outer whitespace, URL contents, code and comments, and does not parse a rendered page. Missing items point to the start of the input. The check cannot prove semantic fit, correct order, visual proximity or the absence of unlisted claims.

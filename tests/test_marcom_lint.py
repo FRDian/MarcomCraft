@@ -189,7 +189,7 @@ class TestMarcomLint(unittest.TestCase):
 
     def test_distinct_discounts_require_offer_mapping_review(self):
         findings = marcom_lint.lint_text("鞋類七折，包袋八折。", "zh-TW", source_text="Shoes: 20% off. Bags: 30% off.")
-        self.assertTrue(any(f.rule_id == "NUM-DISC-MAP-001" and f.severity == "WARN" for f in findings))
+        self.assertTrue(any(f.rule_id == "NUM-DISC-MAP-001" and f.severity == "REVIEW" for f in findings))
         self.assertNotIn("NUM-DISC-001", self.rule_ids(findings))
 
     def test_glossary_word_boundaries_nested_schema_and_masking(self):
@@ -392,19 +392,294 @@ class TestMarcomLint(unittest.TestCase):
     def test_en_gb_oxford_ize_title_case_date_and_math_angle_brackets(self):
         # Oxford -ize in en-GB is WARN (not hard ERROR); unambiguous US spellings remain ERROR
         ox = marcom_lint.lint_text("Optimize your organization's workflow.", "en-GB")
-        self.assertTrue(all(f.severity == "WARN" and f.rule_id == "SPELL-GB-001" for f in ox))
+        self.assertTrue(all(f.severity == "WARNING" and f.rule_id == "SPELL-GB-001" for f in ox))
 
         # Title Case headline must still hard-ERROR on unambiguous US spelling in en-GB
         tc = marcom_lint.lint_text("Choose Your Color Palette", "en-GB")
         self.assertTrue(any(f.rule_id == "SPELL-GB-001" and f.severity == "ERROR" for f in tc))
 
-        # en-GB date suggestion uses UK day-first format
+        # Ambiguous date 05/04/2026 in en-GB asks for confirmation with BOTH candidate interpretations
         dt = marcom_lint.lint_text("Launch on 05/04/2026.", "en-GB")
-        self.assertTrue(any(f.rule_id == "DATE-EN-001" and "5 April 2026" in f.suggested_fix for f in dt))
+        date_f = [f for f in dt if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(len(date_f), 1)
+        self.assertEqual(date_f[0].severity, "REVIEW")
+        self.assertIn("5 April 2026", date_f[0].suggested_fix)
+        self.assertIn("4 May 2026", date_f[0].suggested_fix)
 
         # Math angle brackets must not mask subsequent spelling errors
         math_txt = "Where R<T and colour>grey in US copy."
         self.assertIn("SPELL-EN-001", self.rule_ids(marcom_lint.lint_text(math_txt, "en-US")))
+
+    # --- P0 Regression: Date parsing & formatting without hardcoded dates ---
+    def test_date_suggestions_match_actual_date_and_handle_ambiguity_and_invalid_dates(self):
+        # Unambiguous US date 12/25/2027 must suggest December 25, 2027 (never hardcoded April 5, 2026)
+        us_unambig = [f for f in marcom_lint.lint_text("Sale ends 12/25/2027.", "en-US") if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(len(us_unambig), 1)
+        self.assertEqual(us_unambig[0].severity, "WARNING")
+        self.assertIn("December 25, 2027", us_unambig[0].suggested_fix)
+        self.assertNotIn("April 5, 2026", us_unambig[0].suggested_fix)
+
+        # Unambiguous UK date 21/08/2028 must suggest 21 August 2028
+        gb_unambig = [f for f in marcom_lint.lint_text("Opens 21/08/2028.", "en-GB") if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(len(gb_unambig), 1)
+        self.assertEqual(gb_unambig[0].severity, "WARNING")
+        self.assertIn("21 August 2028", gb_unambig[0].suggested_fix)
+        self.assertNotIn("5 April 2026", gb_unambig[0].suggested_fix)
+
+        # Same-number month/day 05/05/2026 is unambiguous
+        same_md = [f for f in marcom_lint.lint_text("Ship date: 05/05/2026.", "en-US") if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(same_md[0].severity, "WARNING")
+        self.assertIn("May 5, 2026", same_md[0].suggested_fix)
+
+        # Ambiguous date 05/04/2026 in en-US lists May 4 first and April 5 second and requires REVIEW
+        us_ambig = [f for f in marcom_lint.lint_text("Launch 05/04/2026.", "en-US") if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(us_ambig[0].severity, "REVIEW")
+        self.assertIn("May 4, 2026", us_ambig[0].suggested_fix)
+        self.assertIn("April 5, 2026", us_ambig[0].suggested_fix)
+
+        # Two-digit year requires REVIEW and does not fabricate a century
+        short_yr = [f for f in marcom_lint.lint_text("Launch 25/12/27.", "en-GB") if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(short_yr[0].severity, "REVIEW")
+        self.assertIn("25 December YYYY", short_yr[0].suggested_fix)
+
+        # Leap year valid vs invalid calendar dates
+        leap_ok = [f for f in marcom_lint.lint_text("Event on 29/02/2028.", "en-GB") if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(leap_ok[0].severity, "WARNING")
+        self.assertIn("29 February 2028", leap_ok[0].suggested_fix)
+
+        invalid_dt = [f for f in marcom_lint.lint_text("Event on 31/02/2026 and 29/02/2026.", "en-GB") if f.rule_id == "DATE-EN-001"]
+        self.assertEqual(len(invalid_dt), 2)
+        self.assertTrue(all(f.severity == "ERROR" for f in invalid_dt))
+
+    # --- P0 Regression: Bilingual discount completeness, inverted savings %, qualifiers & ranges ---
+    def test_bilingual_discount_omission_inverted_pct_qualifier_and_range_endpoints(self):
+        # 1. Source has discount, target omits it completely -> NUM-DISC-MISS-001 ERROR
+        omitted = marcom_lint.lint_text("年付方案现已全面上线。", "zh-CN", source_text="Save 20% on annual plans.")
+        self.assertTrue(any(f.rule_id == "NUM-DISC-MISS-001" and f.severity == "ERROR" for f in omitted))
+
+        # 2. Source is 20% off, target writes 省 80% (inverted savings %) -> NUM-DISC-001 ERROR
+        inv_pct = marcom_lint.lint_text("年付方案立省 80%。", "zh-CN", source_text="20% off annual plans.")
+        inv_hits = [f for f in inv_pct if f.rule_id == "NUM-DISC-001"]
+        self.assertEqual(len(inv_hits), 1)
+        self.assertEqual(inv_hits[0].severity, "ERROR")
+        self.assertIn("Inverted savings percentage", inv_hits[0].message)
+
+        # Correct Chinese savings percentage (省 20% for 20% off) passes with zero discount errors
+        ok_pct = marcom_lint.lint_text("年付方案立省 20%。", "zh-CN", source_text="20% off annual plans.")
+        self.assertEqual(ok_pct, [])
+
+        # Non-price savings (省电 20%) must NOT satisfy a missing price discount
+        non_price = marcom_lint.lint_text("全新空调省电 20%。", "zh-CN", source_text="20% off annual plans.")
+        self.assertIn("NUM-DISC-MISS-001", self.rule_ids(non_price))
+
+        # 3. Source says 'Save up to 20%', target drops ceiling qualifier -> NUM-DISC-QUAL-001 ERROR
+        dropped_up_to = marcom_lint.lint_text("年付方案享 8 折优惠。", "zh-CN", source_text="Save up to 20% on annual plans.")
+        self.assertTrue(any(f.rule_id == "NUM-DISC-QUAL-001" and f.severity == "ERROR" for f in dropped_up_to))
+
+        # Preserving ceiling qualifier via 低至 / 8 折起 / 最高立省 passes
+        self.assertEqual(marcom_lint.lint_text("年付方案低至 8 折。", "zh-CN", source_text="Save up to 20% on annual plans."), [])
+        self.assertEqual(marcom_lint.lint_text("年付方案 8 折起。", "zh-CN", source_text="Save up to 20% on annual plans."), [])
+        self.assertEqual(marcom_lint.lint_text("年付方案最高立省 20%。", "zh-CN", source_text="Save up to 20% on annual plans."), [])
+
+        # 4. Source range 15%–25% off with omitted endpoint -> NUM-DISC-RANGE-001 ERROR
+        missing_ep = marcom_lint.lint_text("全场享 7.5 折优惠。", "zh-CN", source_text="15%–25% off all items.")
+        self.assertTrue(any(f.rule_id == "NUM-DISC-RANGE-001" and f.severity == "ERROR" for f in missing_ep))
+
+        # Both endpoints present -> passes cleanly without NUM-DISC-RANGE-001 or NUM-DISC-MAP-001
+        full_range = marcom_lint.lint_text("全场享 7.5 折至 8.5 折优惠。", "zh-CN", source_text="15%–25% off all items.")
+        self.assertEqual(full_range, [])
+
+    # --- P0 Regression: Structured Offer Schema (--offers) deterministic validation ---
+    def test_structured_offer_schema_product_mapping_qualifiers_and_conditions(self):
+        offers = [
+            {"product": "产品 A", "discount_type": "percentage_off", "discount_value": 20},
+            {"product": "产品 B", "discount_type": "percentage_off", "discount_value": 30},
+        ]
+        # Swapped discounts inline -> OFFER-MAP-001 on both products
+        swapped_inline = marcom_lint.lint_text("产品 A 享 7 折优惠，产品 B 享 8 折优惠。", "zh-CN", offers=offers)
+        map_errs = [f for f in swapped_inline if f.rule_id == "OFFER-MAP-001" and f.severity == "ERROR"]
+        self.assertEqual(len(map_errs), 2)
+
+        # Swapped discounts in multi-line card layout -> OFFER-MAP-001 on both products
+        swapped_cards = marcom_lint.lint_text("产品 A\n7 折\n\n产品 B\n8 折", "zh-CN", offers=offers)
+        card_errs = [f for f in swapped_cards if f.rule_id == "OFFER-MAP-001" and f.severity == "ERROR"]
+        self.assertEqual(len(card_errs), 2)
+
+        # Correctly aligned products pass cleanly (including earlier non-discount headline mention!)
+        aligned = marcom_lint.lint_text(
+            "全新推出产品 A 与产品 B。\n产品 A 享 8 折优惠。\n产品 B 享 7 折优惠。",
+            "zh-CN",
+            offers=offers,
+        )
+        self.assertEqual(aligned, [])
+
+        # English structured offer with qualifier, eligibility, plan & conditions
+        en_offer = {
+            "offers": [
+                {
+                    "product": "Product A",
+                    "discount_type": "percentage_off",
+                    "discount_value": 20,
+                    "qualifier": "up_to",
+                    "eligibility": "new customers",
+                    "plan": "annual",
+                    "conditions": ["first billing cycle"],
+                }
+            ]
+        }
+        bad_en = marcom_lint.lint_text("Product A is 20% off for everyone.", "en-US", offers=en_offer)
+        bad_ids = self.rule_ids(bad_en)
+        self.assertIn("OFFER-QUAL-001", bad_ids)
+        self.assertIn("OFFER-ELIG-001", bad_ids)
+        self.assertIn("OFFER-PLAN-001", bad_ids)
+        self.assertIn("OFFER-COND-001", bad_ids)
+
+        good_en = marcom_lint.lint_text(
+            "New customers save up to 20% on Product A annual plans for the first billing cycle.",
+            "en-US",
+            offers=en_offer,
+        )
+        self.assertEqual(good_en, [])
+
+        # Amount-off offer check & missing product check
+        amt_offers = [
+            {"product": "Pro Kit", "discount_type": "amount_off", "discount_value": 50, "currency": "£", "qualifier": "up_to"},
+            {"product": "Studio Dock", "discount_type": "fixed_price", "discount_value": 199, "currency": "£"},
+        ]
+        amt_bad = marcom_lint.lint_text("Pro Kit: £50 off.", "en-GB", offers=amt_offers)
+        self.assertIn("OFFER-QUAL-001", self.rule_ids(amt_bad))
+        self.assertIn("OFFER-PROD-001", self.rule_ids(amt_bad))
+
+        amt_good = marcom_lint.lint_text("Pro Kit: save up to £50. Studio Dock is £199.", "en-GB", offers=amt_offers)
+        self.assertEqual(amt_good, [])
+
+        # Invalid / unknown offer keys rejected
+        for bad_offer in (
+            [{"discount_type": "percentage_off", "discount_value": 20, "unknown_field": True}],
+            [{"discount_type": "bogus", "discount_value": 20}],
+            [{"discount_type": "percentage_off", "discount_value": 150}],
+            {"unexpected": []},
+        ):
+            with self.assertRaises(ValueError):
+                marcom_lint.lint_text("Sample text.", "en-US", offers=bad_offer)
+
+        # Overlapping SKU prefix names ('Pro' vs 'Pro Max') use longest-match-first without collision
+        sku_offers = [
+            {"product": "Pro", "discount_type": "percentage_off", "discount_value": 20},
+            {"product": "Pro Max", "discount_type": "percentage_off", "discount_value": 30},
+        ]
+        self.assertEqual(
+            marcom_lint.lint_text("Pro Max is 30% off. Pro is 20% off.", "en-US", offers=sku_offers),
+            [],
+        )
+        sku_swapped = marcom_lint.lint_text("Pro Max is 20% off. Pro is 30% off.", "en-US", offers=sku_offers)
+        self.assertEqual(len([f for f in sku_swapped if f.rule_id == "OFFER-MAP-001"]), 2)
+
+        # Combining brand_profile.offers with explicit --offers keeps offer indices disjoint
+        merged_findings = marcom_lint.lint_text(
+            "Pro Max is 30% off. Pro is 20% off.",
+            "en-US",
+            brand_profile={"offers": [{"product": "Pro", "discount_type": "percentage_off", "discount_value": 20}]},
+            offers=[{"product": "Pro Max", "discount_type": "percentage_off", "discount_value": 30}],
+        )
+        self.assertEqual(merged_findings, [])
+
+    # --- P1 Regression: Brand Profile house_style, --ruleset & guarded --disable-rule ---
+    def test_brand_profile_house_style_overrides_and_protected_rule_guards(self):
+        # Taiwan brand explicitly adopting Western curved quotation marks in Brand Profile
+        tw_profile = {
+            "brand_name": "Acme TW",
+            "house_style": {"quotation_marks": "curved", "dash_style": "spaced_em"},
+        }
+        tw_copy = "“即時畫布” — 協助團隊即時協作。"
+        self.assertIn("PUNC-QUOTE-001", self.rule_ids(marcom_lint.lint_text(tw_copy, "zh-TW")))
+        self.assertEqual(marcom_lint.lint_text(tw_copy, "zh-TW", brand_profile=tw_profile), [])
+
+        # UK brand adopting Oxford -ize verb suffix in Brand Profile
+        gb_oxford_profile = {"brand_name": "Oxford Press", "house_style": {"en_gb_verb_suffix": "-ize"}}
+        self.assertEqual(
+            marcom_lint.lint_text("Optimize your organization's workflow.", "en-GB", brand_profile=gb_oxford_profile),
+            [],
+        )
+        ise_drift = marcom_lint.lint_text("Optimise your organisation's workflow.", "en-GB", brand_profile=gb_oxford_profile)
+        self.assertTrue(len(ise_drift) == 2 and all(f.rule_id == "SPELL-GB-001" and f.severity == "WARNING" for f in ise_drift))
+
+        # Non-protected style rule can be disabled via disabled_rules
+        self.assertEqual(
+            marcom_lint.lint_text("“即時畫布”已上線。", "zh-TW", disabled_rules=["PUNC-QUOTE-001"]),
+            [],
+        )
+
+        # Protected commercial / legal / proof / glossary / date rules CANNOT be disabled
+        for protected_rid in (
+            "NUM-DISC-001", "NUM-DISC-DIR-001", "OFFER-MAP-001", "LEGAL-US-001",
+            "LEGAL-CN-001", "PROOF-LINE-001", "GLOSS-MISSING-001", "DATE-EN-001",
+        ):
+            with self.assertRaises(ValueError, msg=f"Protected rule {protected_rid} must not be disableable"):
+                marcom_lint.lint_text("Sample.", "en-US", disabled_rules=[protected_rid])
+            with self.assertRaises(ValueError, msg=f"Protected rule {protected_rid} must not be disableable in profile"):
+                marcom_lint.lint_text("Sample.", "en-US", brand_profile={"disabled_rules": [protected_rid]})
+
+        # Unknown rule ID or unknown house_style key rejected
+        with self.assertRaises(ValueError):
+            marcom_lint.lint_text("Sample.", "en-US", disabled_rules=["NOT-A-RULE-999"])
+        with self.assertRaises(ValueError):
+            marcom_lint.lint_text("Sample.", "en-US", brand_profile={"house_style": {"quote_style": "curved"}})
+
+    # --- P1 Regression: 4-tier severity layering & --ruleset strict ---
+    def test_layered_severities_and_strict_ruleset_and_tw_engineering_feedback(self):
+        # Regional lexicon is WARNING in standard ruleset, promoted to ERROR in strict ruleset
+        tw_lex = marcom_lint.lint_text("本軟件提供線上協助。", "zh-TW", ruleset="standard")
+        self.assertTrue(any(f.rule_id == "LEX-TW-001" and f.severity == "WARNING" for f in tw_lex))
+        self.assertEqual([f for f in tw_lex if f.severity == "ERROR"], [])
+
+        tw_lex_strict = marcom_lint.lint_text("本軟件提供線上協助。", "zh-TW", ruleset="strict")
+        self.assertTrue(any(f.rule_id == "LEX-TW-001" and f.severity == "ERROR" for f in tw_lex_strict))
+
+        # Engineering control term '反饋控制' / '負反饋迴路' does not false-positive in zh-TW
+        self.assertEqual(marcom_lint.lint_text("系統採用負反饋迴路與反饋控制機制穩定輸出。", "zh-TW"), [])
+
+        # Expression / buzzwords are SUGGESTION in standard ruleset; legal / evidence checks are REVIEW
+        cn_layered = marcom_lint.lint_text("通过赋能与抓手打造国家级产品。", "zh-CN", ruleset="standard")
+        by_id = {f.rule_id: f.severity for f in cn_layered}
+        self.assertEqual(by_id["STYLE-SLOP-001"], "SUGGESTION")
+        self.assertEqual(by_id["LEGAL-CN-001"], "REVIEW")
+
+    # --- P1 Regression: Rule-scoped DNT/glossary exemptions & strict unknown-key rejection ---
+    def test_dnt_never_masks_commercial_or_legal_checks_and_strict_unknown_glossary_keys(self):
+        # DNT protects brand spelling (Color Dock) but MUST NOT hide FTC/CAP/Ad-Law claims!
+        en_glossary = {"do_not_translate": ["Color Dock", "100% Green Engine"]}
+        en_findings = marcom_lint.lint_text("Color Dock uses the 100% Green Engine.", "en-GB", glossary=en_glossary)
+        en_ids = self.rule_ids(en_findings)
+        self.assertNotIn("SPELL-GB-001", en_ids)
+        self.assertIn("LEGAL-GB-001", en_ids)
+
+        cn_glossary = {"do_not_translate": ["国家级智算平台"]}
+        cn_findings = marcom_lint.lint_text("体验国家级智算平台，立省 80%。", "zh-CN", glossary=cn_glossary, source_text="20% off")
+        cn_ids = self.rule_ids(cn_findings)
+        self.assertIn("LEGAL-CN-001", cn_ids)
+        self.assertIn("NUM-DISC-001", cn_ids)
+
+        # Rule-scoped exemptions exempt ONLY the named non-protected rule on the named term
+        scoped_glossary = {"rule_exemptions": {"LEX-TW-001": ["激光干涉儀"]}}
+        tw_scoped = marcom_lint.lint_text("採用激光干涉儀與軟件，全台第一精度。", "zh-TW", glossary=scoped_glossary)
+        tw_lex_hits = [f.matched_text for f in tw_scoped if f.rule_id == "LEX-TW-001"]
+        self.assertEqual(tw_lex_hits, ["軟件"])
+        self.assertIn("LEGAL-TW-001", self.rule_ids(tw_scoped))
+
+        # Rule exemptions on protected rules are rejected
+        with self.assertRaises(ValueError):
+            marcom_lint.lint_text("100% green.", "en-US", glossary={"rule_exemptions": {"LEGAL-US-001": ["100% green"]}})
+
+        # ALL unknown top-level glossary keys are rejected (not only a small typo allowlist)
+        for bad_g in (
+            {"requiredTerms": ["Color Dock"]},
+            {"do_not_translat": ["Color Dock"]},
+            {"custom_unknown_key": ["foo"]},
+            {"glossary": {"do_not_translate": ["Pulse"]}, "unknown_wrapper_key": 123},
+        ):
+            with self.assertRaises(ValueError, msg=f"Unknown glossary key must be rejected: {bad_g!r}"):
+                marcom_lint.lint_text("Sample text.", "en-US", glossary=bad_g)
 
     # --- CLI exit codes & error handling ---
     def test_cli_exit_codes_and_stdin(self):
@@ -441,6 +716,67 @@ class TestMarcomLint(unittest.TestCase):
             )
             self.assertEqual(res_missing.returncode, 2)
             self.assertNotIn("Traceback", res_missing.stderr)
+
+    def test_cli_brand_profile_offers_ruleset_and_disable_rule_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            profile_path = tdir / "profile.json"
+            offers_path = tdir / "offers.json"
+            profile_path.write_text(
+                json.dumps({"brand_name": "TW Brand", "house_style": {"quotation_marks": "curved"}}),
+                encoding="utf-8",
+            )
+            offers_path.write_text(
+                json.dumps([
+                    {"product": "產品 A", "discount_type": "percentage_off", "discount_value": 20},
+                    {"product": "產品 B", "discount_type": "percentage_off", "discount_value": 30},
+                ]),
+                encoding="utf-8",
+            )
+
+            # Brand profile allows curved quotes; swapped offers fail --strict with exit 1
+            res_swap = subprocess.run(
+                [
+                    sys.executable, "-B", str(LINTER_PATH),
+                    "--locale", "zh-TW", "--brand-profile", str(profile_path),
+                    "--offers", str(offers_path), "--format", "json", "--strict",
+                ],
+                input="“限時活動”產品 A 享 7 折，產品 B 享 8 折。",
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(res_swap.returncode, 1)
+            data = json.loads(res_swap.stdout)
+            self.assertEqual(data["summary"]["errors"], 2)
+            self.assertTrue(all(f["rule_id"] == "OFFER-MAP-001" for f in data["findings"]))
+
+            # Attempting to disable protected rule via CLI exits with code 2
+            res_prot = subprocess.run(
+                [
+                    sys.executable, "-B", str(LINTER_PATH),
+                    "--locale", "en-US", "--disable-rule", "NUM-DISC-001",
+                ],
+                input="Clean text.",
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(res_prot.returncode, 2)
+            self.assertIn("protected", res_prot.stderr.lower())
+
+            # --ruleset strict promotes regional lexicon warning to ERROR (exit 1 under --strict)
+            res_strict_rs = subprocess.run(
+                [
+                    sys.executable, "-B", str(LINTER_PATH),
+                    "--locale", "zh-TW", "--ruleset", "strict", "--strict",
+                ],
+                input="本軟件已更新。",
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(res_strict_rs.returncode, 1)
 
 
 if __name__ == "__main__":

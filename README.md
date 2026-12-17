@@ -71,6 +71,8 @@ python3 -B .agents/skills/marcom-craft/scripts/marcom_lint.py \
 
 `do_not_translate` protects a name when present. `required_terms` catches an omission. Each entry in `proof_lines` must appear once on its own line after trimming outer whitespace. Inspect the [template](.agents/skills/marcom-craft/assets/brand-profile-template.md) for more options. For an English offer translated into Chinese, add `--source-file offer.txt` and choose the target locale. Match each discount to its product by hand.
 
+To apply brand house-style overrides (such as curved quotes in `zh-TW` or Oxford `-ize` in `en-GB`), pass `--brand-profile profile.json`, `--ruleset standard|strict`, or `--disable-rule <RULE_ID>` (non-protected style rules only; commercial accuracy, offer, date, legal-screening, glossary, and proof rules cannot be disabled or bypassed by `do_not_translate`). For multi-product or qualified offers, pass `--offers offers.json` to deterministically verify product-to-discount alignment, qualifiers (`up_to`), eligibility, and plan scope.
+
 ## Verify and extend
 
 ```bash

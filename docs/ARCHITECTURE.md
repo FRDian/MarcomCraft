@@ -23,7 +23,7 @@ Automatic routing follows the task's actual judgment needs rather than internal 
 
 An approved product page advertises an annual plan. A banner crops out the plan name and keeps the saving. The reviewer checks the banner alone, then compares it with the approved page and the requested crop. Restoring the plan name may solve the problem. A footnote on the original page cannot tell the banner reader which plan qualifies.
 
-Run [the linter](../.agents/skills/marcom-craft/scripts/marcom_lint.py) on each placement separately. A required line can occur exactly once and still be attached to the wrong price. Review its location and meaning in the rendered output. In strict mode the script exits with 0 for no errors, 1 for findings at error level and 2 for input or configuration errors. Warnings require judgment.
+Run [the linter](../.agents/skills/marcom-craft/scripts/marcom_lint.py) on each placement separately. Findings use four severity tiers: `ERROR` (mechanical, locked glossary/proof, and commercial math/offer errors), `REVIEW` (evidence, legal screening, ambiguous dates, and unmapped multi-discount checks), `WARNING` (regional lexical tendencies and style drift), and `SUGGESTION` (expression naturalness and cliché clusters). Pass `--brand-profile` for brand house-style overrides, `--offers` for deterministic Offer Schema verification, `--ruleset strict` to promote regional lexicon warnings to errors, and `--disable-rule` for non-protected style rules (commercial accuracy, offer, date, legal-screening, glossary, and proof rules are protected). In `--strict` mode the script exits with 0 for no errors, 1 for `ERROR` findings, and 2 for input or configuration errors.
 
 ## Adding a locale
 

@@ -71,6 +71,8 @@ python3 -B .agents/skills/marcom-craft/scripts/marcom_lint.py \
 
 `do_not_translate` 在名称出现时保护拼写，`required_terms` 检查漏字漏项，`proof_lines` 要求每条核准文字去除首尾空白后独占一行且只出现一次。更多配置见[项目模板](.agents/skills/marcom-craft/assets/brand-profile-template.md)。核对英文优惠的中文译稿时，可选用相应中文地区代码并加上 `--source-file offer.txt`。多件商品的折扣仍须逐一核对归属。
 
+若需在脚本层直接应用品牌排版规范（如台湾文案采用西式弯引号、英国文案采用 Oxford `-ize`），可传入 `--brand-profile profile.json`、`--ruleset standard|strict` 或 `--disable-rule <RULE_ID>`（仅限非保护类风格规则；商业准确性、折扣/优惠、日期、合规筛查、术语锁及回校规则不可关闭，也不会被 `do_not_translate` 屏蔽）。多商品或附带资格条件的促销文案，可传入 `--offers offers.json` 对商品与折扣对应关系、限定词（`up_to`）、适用资格与方案范围进行确定性校验。
+
 ## 验证与扩展
 
 ```bash
