@@ -1,10 +1,10 @@
 # MarcomCraft
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文（香港）](README.zh-HK.md) · [繁體中文（台灣）](README.zh-TW.md)
 
-**Write the line people remember. Catch the edit that changes the deal.**
+**Write the line people remember. Catch the edit that changes the deal.** An [Agent Skill](.agents/skills/marcom-craft/SKILL.md) for marketing copy in US and UK English and Chinese for mainland China, Hong Kong, and Taiwan.
 
-MarcomCraft is an [Agent Skill](.agents/skills/marcom-craft/SKILL.md) for writing, adapting, and proofing marketing copy in US and UK English and in Chinese for mainland China, Hong Kong, and Taiwan.
+[![GitHub stars](https://img.shields.io/github/stars/FRDian/MarcomCraft?style=flat)](https://github.com/FRDian/MarcomCraft/stargazers) [![Skill validation](https://github.com/FRDian/MarcomCraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FRDian/MarcomCraft/actions/workflows/ci.yml)
 
 Take a window poster for a late-night bookshop in London. Customers leave their phones by the door and listen to whole albums on vinyl.
 
@@ -18,11 +18,13 @@ The first line could sell a spa day. The second tells you what to do when you wa
 npx skills add FRDian/MarcomCraft --skill marcom-craft
 ```
 
-[Try a brief](#try-a-brief) · [Other ways to install](#install) · [Check a proof](#check-a-proof)
+[Claude Code](#claude-code) · [Codex](#codex) · [Cursor](#cursor) · [Gemini CLI](#gemini-cli) · [More ways to install](#installation)
 
-## Try a brief
+**No terminal?** For a quick trial, paste the [writing instructions](.agents/skills/marcom-craft/SKILL.md) and the [voice guide](.agents/skills/marcom-craft/references/core/voice-craft-and-channels.md) into a chat, then add the brief below without `$marcom-craft`. The [full skill](.agents/skills/marcom-craft/) includes the market guides and optional checks.
 
-Paste this into your agent. Give it one detail a customer would notice and tell it where the words will appear.
+## Try it
+
+Tell your agent who will see the copy, where they’ll see it, and what you want them to do. Try the bookshop brief.
 
 ```text
 $marcom-craft Write a window headline and one line underneath it for Nightjar,
@@ -31,9 +33,7 @@ after a loud day at work. Phones go in a felt tray by the door. We play
 whole albums. We're open Tuesday to Sunday, 6 pm to midnight.
 ```
 
-Already have a draft? Add a line you like, a line you hate, and anything that’s been signed off. For a final proof, attach the approved copy, the requested changes, and the new version.
-
-## What changes on the page
+## What changes
 
 ### Find the reason to care
 
@@ -76,55 +76,114 @@ In a [UK speaker leaflet proof](evals/v1.3.0_creative_and_editorial/runs/v1.3.0/
 
 For a [fleet charger](evals/v1.3.0_creative_and_editorial/runs/v1.3.0/C07.md), the draft promised 100 kWh in 20 minutes. That would take an average of 300 kW from a 120 kW unit. The revised copy dropped the claim and sent the calculation to engineering for review.
 
-## Install
+## Match your brand’s voice
 
-If your agent discovers `.agents/skills/`, open this checkout to use the local version. Otherwise, use the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) above or copy the entire [marcom-craft folder](.agents/skills/marcom-craft/) to your agent’s skills directory. Reload skills after installation. Writing and editing work without Python.
+Give the agent a piece you’ve already published in the same format. Mark the line you’d keep even if the rest changed. The sample sets the rhythm. Only the new brief can supply this campaign’s prices, dates, and promises.
 
-<details>
-<summary>Manual installation for macOS, Linux, or Windows</summary>
+```text
+$marcom-craft Rewrite the draft in our voice. Keep the approved product name.
+Voice sample only: [paste a published example]
+Current facts: [paste the approved terms]
+Draft: [paste the copy]
+```
 
-Run from a directory where you want a fresh clone. These commands leave an existing skill installation intact.
+## Usage
 
-**macOS / Linux (Bash)**
+| What you need | What to ask |
+| --- | --- |
+| New copy | Write a headline and one line of body copy. Give me the copy only. |
+| A local version | Adapt this for Hong Kong. Write the dialogue in Cantonese and the terms in formal written Chinese. |
+| An edit | Rewrite the lead. Tell me which product detail you chose and why. |
+| A final proof | Compare the approved copy, change list, and new proof. List only outstanding corrections. |
+
+In Codex, use `$marcom-craft`. In other tools, select `marcom-craft` from the skills menu if available. For recurring work, save approved names and style preferences in a [brand profile](.agents/skills/marcom-craft/assets/brand-profile-template.md).
+
+## Installation
+
+Choose your agent. These [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) commands install the skill across projects. Omit `--global` for the current project only.
+
+### Claude Code
 
 ```bash
-git clone https://github.com/FRDian/MarcomCraft.git
-src="$PWD/MarcomCraft/.agents/skills/marcom-craft"
-# Global install. For project scope, set dest to "$PWD/.agents/skills/marcom-craft".
-# For Claude Code use "$HOME/.claude/skills/marcom-craft".
-dest="$HOME/.agents/skills/marcom-craft"
-if [ -e "$dest" ] || [ -L "$dest" ]; then
-  printf 'Destination already exists: %s\nReview and back up your installed copy before replacing it.\n' "$dest"
-else
-  mkdir -p "$(dirname "$dest")" && cp -R "$src" "$dest"
-fi
+npx skills add FRDian/MarcomCraft --skill marcom-craft --global --agent claude-code
 ```
 
-**Windows (PowerShell)**
+### Codex
 
-```powershell
-git clone https://github.com/FRDian/MarcomCraft.git
-$src = Join-Path $PWD 'MarcomCraft/.agents/skills/marcom-craft'
-$dest = Join-Path $HOME '.agents/skills/marcom-craft'
-# For project scope, use $PWD instead of $HOME; for Claude Code use .claude/skills.
-if (Test-Path -LiteralPath $dest) {
-    Write-Warning "Destination exists; review and back up your installed copy before replacing it."
-} else {
-    New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
-    Copy-Item -LiteralPath $src -Destination $dest -Recurse
-}
+```bash
+npx skills add FRDian/MarcomCraft --skill marcom-craft --global --agent codex
 ```
+
+### Cursor
+
+```bash
+npx skills add FRDian/MarcomCraft --skill marcom-craft --global --agent cursor
+```
+
+### Gemini CLI
+
+```bash
+npx skills add FRDian/MarcomCraft --skill marcom-craft --global --agent gemini-cli
+```
+
+### Other agents and manual installation
+
+If your agent reads `.agents/skills/`, open this repository as a project. Otherwise, [download the ZIP](https://github.com/FRDian/MarcomCraft/archive/refs/heads/main.zip), unzip it, and copy the entire [`.agents/skills/marcom-craft` folder](.agents/skills/marcom-craft/) into your [agent’s skills directory](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Keep `SKILL.md`, `references/`, `assets/`, and `scripts/` together. Reload skills.
+
+## How it works
+
+MarcomCraft reads a line the way a customer will see it. A headline next to a price table can lean on that table. A retailer who crops the headline for a banner takes that context away. The [skill](.agents/skills/marcom-craft/SKILL.md) draws on five guides as needed.
+
+### Five questions behind an edit
+
+1. [What does the reader have to gain?](.agents/skills/marcom-craft/references/core/strategy-and-messaging.md)
+2. [Would this brand say it that way, in this space?](.agents/skills/marcom-craft/references/core/voice-craft-and-channels.md)
+3. [Will a local reader know what to do next?](.agents/skills/marcom-craft/references/core/localization-and-transcreation.md)
+4. [Do the numbers describe the same product and conditions?](.agents/skills/marcom-craft/references/core/technical-editorial.md)
+5. [What changed since sign-off, and what still needs fixing?](.agents/skills/marcom-craft/references/core/governance-and-review.md)
+
+## Full example
+
+The UK team asked for three changes to the speaker leaflet. Add the trade-in offer, update the price to £299, and change the studio to Covent Garden. Retailers will also run the banner on its own.
+
+<details>
+<summary>Compare the printer’s proof and the corrected leaflet</summary>
+
+**Printer’s proof**
+
+```text
+Top promo banner: Save 25% on every Sound Loom until 30/06/2027
+Headline: Small box. Proper room.
+Body: SoundLoom fills a study without taking over the shelf. Up to 18 hours of playback per charge.¹ Now £299.
+Price line: £279 (inc. VAT). Free UK delivery.
+Retail line: Hear it at Sound Loom Studio Covent Garden.
+Legal line: © 2027 Loom Acoustics Ltd.
+```
+
+**Corrected copy**
+
+```text
+Top promo banner: Save 25% on Sound Loom when you trade in an eligible wired or Bluetooth speaker by 30 June 2027.
+Headline: Small box. Proper room.
+Body: Sound Loom fills a study without taking over the shelf. Up to 18 hours of playback per charge.¹
+Price line: £299 (inc. VAT). Free UK delivery.
+Retail line: Hear it at Sound Loom Studio Covent Garden.
+Footnote: ¹Tested at 50% volume with ANC on. Actual battery life varies by content and settings.
+Legal line: © 2027 Loom Acoustics Ltd.
+```
+
+The headline and studio line stayed. The edit restored the trade-in requirement, the space in the product name, and the battery footnote. It also resolved the two conflicting prices. [Read the production notes](evals/v1.3.0_creative_and_editorial/runs/v1.3.0/C04.md) for the eligibility question that still needs sign-off.
 
 </details>
 
-## Check a proof
+## Optional checks
 
-For a quick review, ask your agent to flag only the changes the printer still needs to make. If a name or legal line must survive exactly, the optional Python 3.10+ script can verify it on each placement. It uses only the standard library.
+Writing and editing need no Python. For repeatable checks, run the following examples from the repository root with Python 3.10 or later. No extra packages are required.
 
 <details>
-<summary>Check an approved name and a required line</summary>
+<summary>Check a proof</summary>
 
-From the repository root, put the visible copy for one placement in `draft.txt`. For a UK proof with a fixed product name and an approved condition, save this as `proof.json`.
+Put the visible copy in `draft.txt` and save this as `proof.json`. Start with `Color Dock` and `Annual plans only.` on separate lines. Run the check, delete the second line, and run it again to see the missing condition flagged.
 
 ```json
 {
@@ -139,42 +198,49 @@ python3 -B .agents/skills/marcom-craft/scripts/marcom_lint.py \
   --locale en-GB --file draft.txt --glossary proof.json --strict --format text
 ```
 
-`do_not_translate` protects a name when present. `required_terms` catches an omission. Each entry in `proof_lines` must appear once on its own line after trimming outer whitespace. Inspect the [template](.agents/skills/marcom-craft/assets/brand-profile-template.md) for more options.
-
-Use `--brand-profile` for house style and `--ruleset strict` to promote regional lexical warnings to errors. Only non-protected style checks can be disabled. Protected checks remain active on glossary terms.
+`do_not_translate` protects the spelling. `required_terms` catches a missing name. Each entry in `proof_lines` must appear exactly once on its own line, ignoring outer whitespace. [More settings](.agents/skills/marcom-craft/assets/brand-profile-template.md)
 
 </details>
 
-## Check an offer
-
 “Buy 3, save 20%” became “买两件享八折”. The saving is right. The minimum purchase just dropped from three items to two.
 
-Ask the agent to read each version independently and check who qualifies, what they get, and what they’ll pay next. Simple offers need no JSON.
-
 <details>
-<summary>Compare recorded facts for a complex offer</summary>
+<summary>Check an offer</summary>
 
-- With an English source, `--source-file` screens for discount numbers and qualifiers. An `--offers` list checks local numbers and supplied terms near product names.
-- For complex offers, use the [paired facts example](.agents/skills/marcom-craft/assets/brand-profile-template.md#paired-offer-facts) with source and target files in any supported languages. To try it, save the example JSON as `facts.json`. Put `Buy 3, save 20%.` in `source.txt` and `买两件享八折。` in `draft.txt`, including the punctuation. Expect a `minimum_quantity` error.
+Save the [paired facts example](.agents/skills/marcom-craft/assets/brand-profile-template.md#paired-offer-facts) as `facts.json`. Put `Buy 3, save 20%.` in `source.txt` and `买两件享八折。` in `draft.txt`, including punctuation. Expect a `minimum_quantity` error.
 
 ```bash
 python3 -B .agents/skills/marcom-craft/scripts/marcom_lint.py \
   --locale zh-CN --source-file source.txt --file draft.txt --offers facts.json --strict --format text
 ```
 
-The script checks excerpts and supplied values. The editor verifies their meaning and completeness. In 1.3.1, ambiguous terms such as “free” can produce `REVIEW` instead of a hard error. With `--strict`, review alone still exits 0. Check `summary.needs_review` in JSON before sign-off.
+The script checks the excerpts and the facts you recorded. An editor still needs to verify their meaning and completeness. Even with `--strict`, a `REVIEW` alone exits 0. Check `summary.needs_review` in JSON.
 
 </details>
 
-## Verify and extend
+## Evidence and limits
 
-The [creative and editorial evaluation](evals/v1.3.0_creative_and_editorial/REPORT.md) includes the briefs, both drafts, and the judges’ notes. The 1.3.0 candidate scored higher on creative judgment in all seven new briefs and lower on factual precision in three. One model wrote and scored the copy. Each scored pair contains one sample per version. Check the facts and the final layout before publishing.
+In a [comparison with 1.2.0](evals/v1.3.0_creative_and_editorial/REPORT.md), the 1.3.0 candidate scored higher on creative judgment in all seven new briefs and lower on factual precision in three. One model wrote and judged the copy. Each comparison used one sample per version. These results do not measure the 1.3.1 offer checks.
+
+Before publication, verify new claims, local requirements, and the final layout with the people responsible for sign-off.
+
+### Verify and extend
 
 ```bash
 python3 -B tests/validate_skill.py
 python3 -B tests/test_marcom_lint.py
 ```
 
-[Earlier evaluations](evals/EVAL_REPORT.md) · [Cross-industry cases](evals/v1.1.0_cross_industry/REPORT.md) · [Editorial sources](docs/SOURCES_AND_PROVENANCE.md) · [Add a locale](docs/ARCHITECTURE.md#adding-a-locale) · [Contribute](CONTRIBUTING.md)
+[Earlier evaluations](evals/EVAL_REPORT.md) · [Cross-industry cases](evals/v1.1.0_cross_industry/REPORT.md) · [Add a locale](docs/ARCHITECTURE.md#adding-a-locale) · [Contribute](CONTRIBUTING.md)
 
-[1.3.1 changelog](CHANGELOG.md) · [Apache 2.0](LICENSE)
+## Sources
+
+The [editorial reference index](docs/SOURCES_AND_PROVENANCE.md) links each guide to its sources, from positioning and advertising craft to measurement standards and local writing conventions.
+
+## Version history
+
+[Changelog](CHANGELOG.md)
+
+## License
+
+[Apache 2.0](LICENSE)
