@@ -8,11 +8,17 @@
 
 ## Installation
 
+**Install with Vercel’s [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) (recommended)**
+
 ```bash
-npx skills add FRDian/MarcomCraft --skill marcom-craft
+npx skills add FRDian/MarcomCraft -g -y
 ```
 
-Install in your current project, or add `--global` to use it across projects. Choose your agent when prompted (Claude Code, Codex, Cursor, Gemini CLI and others), or pass `--agent` with its [CLI identifier](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+`-g` installs MarcomCraft globally across projects. `-y` lets your agent skip Skills CLI confirmation prompts.
+
+For unattended installs, use `npx --yes skills add FRDian/MarcomCraft -g -y`. The `--yes` flag tells `npx` to skip its own prompt to download the CLI.
+
+Omit `-g` for the current project only. To target [a specific agent](https://github.com/vercel-labs/skills/blob/main/docs/agents.md), append its identifier, such as `--agent codex`.
 
 For manual installation, copy the entire [skill folder](.agents/skills/marcom-craft/) into your agent’s skills directory and reload skills.
 
